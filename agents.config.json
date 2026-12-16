@@ -1,0 +1,67 @@
+{
+  "version": "1.0",
+  "default_preset": "hybrid-trinity",
+  "anti_recursion_env": "DEV_COUNCIL_WORKER",
+  "presets": {
+    "hybrid-trinity": {
+      "description": "외부 CLI 3종(Claude · Codex · Gemini)을 우선 사용하고, 미설치 CLI는 내부 독립 역할 서브에이전트로 자동 폴백",
+      "agents": ["claude_architect", "codex_verifier", "gemini_synthesizer"]
+    },
+    "subagent-roles": {
+      "description": "외부 CLI 없이 현재 AI 툴 내부에서 서로 다른 3개 관점의 독립 서브에이전트로만 협의",
+      "agents": ["role_architect", "role_qa_tester", "role_regression_guard"]
+    },
+    "cli-strict": {
+      "description": "실제 설치된 외부 CLI 3종(Claude Code · Codex · Gemini CLI)을 강제 호출",
+      "agents": ["claude_architect", "codex_verifier", "gemini_synthesizer"],
+      "allow_subagent_fallback": false
+    }
+  },
+  "agents": {
+    "claude_architect": {
+      "label": "Claude (설계 · 유지보수 · 경계)",
+      "role": "Architecture & Maintainability Reviewer",
+      "mode": "cli",
+      "binary": "claude",
+      "command": ["claude", "-p", "{prompt}"],
+      "fallback_role": "role_architect",
+      "focus": "모듈 경계(SoC), 데이터 계약 일관성, 예외 처리 누락, 장기 유지보수성"
+    },
+    "codex_verifier": {
+      "label": "Codex (구현 정합성 · 엣지케이스 · 버그)",
+      "role": "Implementation & Edge-Case Auditor",
+      "mode": "cli",
+      "binary": "codex",
+      "command": ["codex", "exec", "--sandbox", "read-only", "{prompt}"],
+      "fallback_role": "role_qa_tester",
+      "focus": "버그·누락·경계값·실행 가능한 테스트 커버리지·성능/동시성 결함"
+    },
+    "gemini_synthesizer": {
+      "label": "Gemini (사용자 UX · 회귀 · 이식성)",
+      "role": "UX, Regression & Portability Reviewer",
+      "mode": "cli",
+      "binary": "gemini",
+      "command": ["gemini", "-p", "{prompt}"],
+      "fallback_role": "role_regression_guard",
+      "focus": "사용자 흐름/UX 4상태, 기존 기능 회귀 위험, 타 환경 이식성 및 호환성"
+    },
+    "role_architect": {
+      "label": "내부 에이전트 A — 아키텍트 (설계·계약)",
+      "role": "Independent Architect Subagent",
+      "mode": "subagent",
+      "focus": "목표·Non-Goals 명확성, 모듈 경계(SoC), 데이터 모델·API 계약, ADR 필요 여부"
+    },
+    "role_qa_tester": {
+      "label": "내부 에이전트 B — QA·버그 감사관",
+      "role": "Independent QA & Bug Auditor Subagent",
+      "mode": "subagent",
+      "focus": "숨겨진 버그, 요구사항 누락, 엣지 케이스, 실행 가능한 검증 명령어 충족 여부"
+    },
+    "role_regression_guard": {
+      "label": "내부 에이전트 C — 회귀·이식 수호자",
+      "role": "Independent Regression & Migration Guard Subagent",
+      "mode": "subagent",
+      "focus": "기존 기능 파손(회귀) 위험, 하위 호환성, 설정/환경 이식성, 보안/시크릿 노출"
+    }
+  }
+}

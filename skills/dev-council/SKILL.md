@@ -1,35 +1,23 @@
 ---
 name: dev-council
-description: >-
-  Orchestrates a 3-stage software engineering lifecycle (1. Reverse-Prompt & Spec,
-  2. Build & Verify, 3. Evolve, Port & Regression-Safe Maintenance) with selectable
-  3-agent independent council feedback (hybrid external AI CLIs + internal subagent fallback).
-  Use when designing a new project, implementing non-trivial features, or safely evolving/porting
-  existing code where multi-agent cross-checking is desired. Do NOT use for simple Q&A or trivial
-  one-line typo fixes.
+description: dev-council 또는 My Dev Skills를 사용자가 명시할 때만 시작하는 범용 신규 개발·유지보수 총괄. 최초 모델 설정, 단독·분산 작업, 독립 검토 및 인계.
 ---
 
-# Dev Council (통합 3단계 + 선택형 3-에이전트 협의 오케스트레이터)
+# My Dev Skills
 
-이 스킬은 **역프롬프트(명세) → 구현·검증 → 기능 추가·변경·이식(유지보수)** 전체 흐름을 조율하며, 중요한 결정마다 **사용자가 선택한 3개 에이전트의 독립 피드백**을 종합해 제시합니다.
+이 문서가 있는 디렉터리 기준 scripts/ 아래의 파일을 절대 경로로 호출한다. Windows는 py -3 -X utf8 -B, 그 외는 python3 -X utf8 -B를 앞에 붙인다. DEV_COUNCIL_WORKER 또는 JK_REVIEW_DELEGATED_BY가 설정된 작업자는 위임을 중단한다.
 
-> **재귀 위임 금지:** 환경 변수 `DEV_COUNCIL_WORKER=1`이 설정되어 있거나 프롬프트에 `WORKER-ONLY SESSION`이 명시된 경우, 이 스킬을 실행하지 않고 위임된 단일 검토/작업만 수행합니다.
+## 첫 실행
 
-## 진입 전 확인 (작업 크기별 강도 조절)
-1. **단순 버그 수정 / 1~2줄 변경:** 전체 협의 생략 → 바로 수정 후 검증 명령 실행.
-2. **신규 프로젝트 / 큰 기능:** 1단계(`reverse-spec`) → 2단계(`build-verify`) 순서로 진행.
-3. **기존 기능 추가·수정·이식:** 3단계(`evolve-maintain`)를 중심으로 진행하되, 요구사항이 모호하면 1단계 역프롬프트를 짧게 선행.
+1. settings.py show를 실행한다. 설정이 없을 때만 첫 질문을 “단일 모델과 다중 모델 중 어느 방식으로 사용할까요?”로 한다. 단일은 계정 하나로 시작하고 다중은 서로 다른 모델로 비교할 수 있다. 다른 안내 질문보다 먼저 묻는다.
+2. settings.py catalog로 목록을 갱신한다. 단일은 한 개, 다중은 메인부터 세 개의 공급자·정확한 모델 ID·추론 강도를 고르게 한다. 공급자별 표시 옵션을 사용한다. 목록이 비면 현재 앱의 모델 선택 목록을 확인하거나 사용자에게 ID를 받는다. 미확인 모델의 사용 가능성을 보장하지 않는다. 강도 지정이 불가능하면 default를 설명한다.
+3. 검토 강도(auto 권장), 병렬 여부를 제안해 선택값을 확인한다. [형식](references/presets.md)에 따라 settings.py setup --stdin에 JSON을 표준입력으로 전달한다. 터미널에서는 settings.py setup으로 같은 과정을 처리할 수 있다. 명시적 설정 변경 요청에만 --replace를 추가한다. 입력이 불가능하면 설정 필요를 알리고 멈춘다.
+4. 저장값이 있으면 재질문하지 않는다. 목록 갱신으로 선택값을 바꾸지 않는다. 공급자 변경이나 새 외부 전송은 사용자 허용 범위를 확인한다. 현재 호스트가 선택한 모델과 다르면 해당 모델에서 재개하도록 인계를 남긴다. 임의 대체하지 않는다.
 
-## 3-에이전트 선택 & 실행 절차
-1. 기본 프리셋은 `agents.config.json`의 `hybrid-trinity`이며, 사용자가 원하는 3개 에이전트(`--preset` 또는 `--agents a,b,c`)를 언제든 선택·교체할 수 있습니다. 프리셋 목록은 [에이전트 프리셋 안내](./references/presets.md)를 참고하세요.
-2. 협의가 필요한 결정 시점에 검토 패킷(명세 초안, diff, 테스트 결과 등)을 임시 파일로 저장하고 [council.py](./scripts/council.py)를 실행합니다:
-   ```bash
-   python scripts/council.py run --stage <reverse-spec|build-verify|evolve-maintain> --packet <packet.md> [--preset hybrid-trinity | --agents a,b,c]
-   ```
-3. `manifest.json` 결과에서 `effective_mode`가 `subagent` 또는 `subagent_fallback`인 에이전트는, 생성된 `prompts/<agent_id>.md`를 **각각 독립된 새 서브에이전트**(서로의 결론 미공유)로 병렬 실행해 응답을 `responses/<agent_id>.md`에 기록합니다.
-4. 3개 응답이 모두 모이면 [3-에이전트 협의 규약](./references/council-protocol.md)에 따라 **① 공통 합의(3/3) ② 이견 비교(사용자 선택) ③ 단독 리스크 경고(1/3 이상)**로 정리해 사용자에게 보고합니다.
+## 실행
 
-## 연계 하위 스킬
-- **1단계 (역프롬프트 & 명세):** `reverse-spec`
-- **2단계 (구현 & 버그/누락 검증):** `build-verify`
-- **3단계 (기능 추가·변경·이식 & 회귀 방지):** `evolve-maintain`
+- 기존 프로젝트 규칙과 진행 상태를 읽는다. 같은 설치 루트의 하위 스킬 SKILL.md를 필요한 시점에 읽는다. project-memory로 상태와 근거를 관리한다.
+- 신규는 reverse-spec, 기능 추가·변경·이식은 evolve-maintain, 구현·시험은 build-verify, 검토 전용은 independent-review로 진행한다. 검토·설계만 요청되면 제품을 변경하지 않는다.
+- 구현 시 메인 단독 또는 분산을 선택할 수 있다. 분산은 호스트에서 실제 사용 가능한 도구로 담당 구역을 분리한다. 권한이나 모델 확인이 불가능하면 차단 사유를 밝힌다. 리뷰 CLI는 구현 도구로 쓰지 않는다.
+- [검토 절차](references/council-protocol.md)를 따라 검토하고 변경 후 재검증한다. 명시적 세 명 요청은 strict로 처리한다. 진행 중 모델을 교체하려면 project-memory 인계 후 설정을 갱신한다.
+- self-improvement는 반복 오류가 있을 때만 적용한다. 최종 답변에 실제 수행자·세션 수·검토 범위·실행 증거·미실행과 남은 지적을 담는다.

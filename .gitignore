@@ -4,3 +4,12 @@
 .DS_Store
 Thumbs.db
 *.tmp
+.env
+.env.*
+.my-dev-skills/
+.ai/
+preferences.json
+providers.json
+models-cache.json
+.venv/
+.pytest_cache/

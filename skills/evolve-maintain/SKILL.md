@@ -1,39 +1,14 @@
 ---
 name: evolve-maintain
-description: >-
-  Stage 3 skill: Safe feature addition, modification, cross-project porting/migration, and
-  regression-proof maintenance. Captures pre-change baselines, runs a selectable 3-agent
-  impact & regression audit, updates ADRs (docs/DECISIONS.md) and Delta specs (docs/CHANGES/),
-  and verifies zero regressions on existing functionality before committing. Use whenever
-  extending, refactoring, or porting an existing codebase.
+description: evolve-maintain을 지정하거나 기존 기능의 추가·수정·이식에 대한 영향 분석과 회귀 검증을 요청할 때 사용한다.
 ---
 
-# Stage 3: Evolve, Port & Maintain (기능 추가 · 변경 · 이식 & 회귀 방지)
+# 변경과 이식
 
-기존에 잘 동작하던 기능을 깨뜨리지 않으면서 **새 기능을 추가·수정하거나 다른 프로젝트/환경으로 이식**하는 유지보수 전용 절차입니다.
+직접 호출했다면 먼저 `dev-council`의 최초 설정 절차를 확인한다. 기존 선택은 사용자가 요청할 때만 바꾼다. 위임받은 세션은 배정된 범위만 수행하고 상위 스킬이나 다른 AI를 호출하지 않는다.
 
-## 실행 절차
-
-### 1. 변경 전 기준선(Baseline) 고정 — 가장 중요
-코드를 한 줄도 수정하기 전에 다음을 먼저 기록합니다:
-- 현재 `git status` / `git rev-parse --short HEAD` 확인 (작업 트리가 깨끗하지 않으면 먼저 정리/커밋)
-- **기존 핵심 기능의 통과 증거** 확보 (기존 테스트·빌드 명령을 먼저 실행해 변경 전 PASS 상태 확인)
-
-### 2. 영향도 분석 & Delta 변경 명세
-- `docs/CHANGES/NNN-<slug>.md`에 **바뀌는 부분(Delta)**과 **절대 깨지면 안 되는 기존 기능 목록**을 적습니다.
-- **이식(Porting / Migration) 작업인 경우** 추가로 확인합니다:
-  - 경로/OS 차이(Windows ↔ Linux, 경로 구분자, 줄바꿈 CRLF/LF, 한글 인코딩)
-  - 환경 의존성(MS Office COM vs LibreOffice, 로컬 파일 vs 클라우드 스토리지, Node/Python 버전)
-  - 하위 호환성(기존 저장 데이터·설정 파일·기존 API 호출자가 그대로 동작하는지)
-
-### 3. 3-에이전트 회귀·영향도 사전 협의
-- 변경 명세와 영향 파일 목록을 패킷으로 묶어 `dev-council`의 `council.py`를 `--stage evolve-maintain`으로 실행합니다.
-- [회귀 방지 가이드](./references/regression-guard.md)를 기준으로 3개 에이전트가 지적한 **기존 기능 파손 위험 및 대책**을 사용자에게 보고합니다.
-
-### 4. 안전한 변경 적용 & 전후 비교 회귀 검증
-- 2단계(`build-verify`) 방식으로 구현한 뒤, **1번에서 실행했던 기존 테스트 + 신규 기능 테스트**를 모두 다시 돌려 **변경 전 통과 항목이 단 하나도 깨지지 않았음**을 증명합니다.
-- 기존 데이터/설정 포맷이 바뀌었다면 자동 마이그레이션 또는 호환 폴백을 테스트합니다.
-
-### 5. 문서 동기화 & ADR · Git 커밋
-- 되돌리기 비싼 결정이 바뀌었으면 [ADR 양식](./references/adr-template.md)으로 `docs/DECISIONS.md`에 기록합니다.
-- `docs/SPEC.md`의 변경된 계약만 간결히 최신화하고, 변경 명세 상태를 `완료`로 바꾼 뒤 의미 있는 메시지로 Git 커밋합니다.
+1. 현행 버전, 미커밋 변경, 과거 버그와 입출력 계약을 확인한다. 기존 문서와 실제 동작이 다르면 양쪽 근거를 기록한다.
+2. reverse-spec 절차에 따라 바뀌는 동작, 보호할 기존 기능, 대상 환경과 복구 기준만 확인한다. 결정이 필요하면 대안별 장단점과 추천을 함께 제시한다. 기존 변경 명세 체계를 재사용한다.
+3. [회귀 기준](references/regression-guard.md)으로 영향 모듈과 소비자를 식별한다. 수정 전 데이터 사본과 고정 입력으로 기준선을 확보한다. 의도된 결과 변경에는 변경 근거와 새 기대값을 기록한다.
+4. 검토 수준에 맞춰 변경 명세를 검토하고 build-verify 절차를 적용한다. 구버전 데이터 읽기, 마이그레이션 재시도, 실패 후 복구를 격리된 환경에서 확인한다.
+5. 변경 전후의 같은 시험과 새 기능 시험을 대조한다. 새 실패, 기존 실패, 환경 차단, 미실행을 각각 보고한다. 결정 이유는 기존 기록 또는 [ADR 양식](references/adr-template.md)에 남긴다. 미완료 시험과 재개 조건은 project-memory 절차로 넘긴다.

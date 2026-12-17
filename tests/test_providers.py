@@ -73,3 +73,32 @@ class ProviderTests(unittest.TestCase):
                       {"slug": "hidden", "visibility": "hide"}]
             (Path(home) / "models_cache.json").write_text(json.dumps({"models": models}))
             self.assertEqual(providers.catalog("codex"), {"new": ["high"]})
+
+    def test_preflight(self):
+        self.assertIsNone(providers.discover("remote"))
+        self.assertEqual(providers.catalog("remote"), {})
+        with self.assertRaises(providers.UnsupportedProviderError):
+            providers.preflight([dict(provider="remote")])
+        with patch.object(providers, "discover", return_value=None), self.assertRaisesRegex(
+                providers.MissingCliError, "CLAUDE_CLI_PATH"):
+            providers.preflight([dict(provider="claude")])
+
+    def test_invalid_config(self):
+        with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, MY_DEV_SKILLS_HOME=home,
+                                                              CLAUDE_CLI_PATH=""):
+            (Path(home) / "providers.json").write_bytes(b"{")
+            with self.assertRaises(providers.ProviderConfigError):
+                providers.discover("claude")
+
+    def test_validation(self):
+        self.assertEqual(providers.normalize_packet(b"\xef\xbb\xbfA\r\nB\r"), b"A\nB\n")
+        for bad in (" ", "OK\nSHA256: x", "VERDICT: BLOCK"):
+            with self.assertRaises(ValueError):
+                providers.validate_review_text(bad + "\nSHA256: x\nVERDICT: PASS", "x")
+        self.assertFalse(providers.validate_review_text("issue\nSHA256: x\nVERDICT: BLOCK", "x"))
+        self.assertTrue(providers.validate_review_text("OK\nSHA256: x\nVERDICT: PASS   \n  ", "x"))
+        self.assertTrue(providers.validate_review_text("OK\nNONCE: n1\nSHA256: x\nVERDICT: PASS", "x", nonce="n1"))
+        with self.assertRaises(ValueError):
+            providers.validate_review_text("OK\nNONCE: wrong\nSHA256: x\nVERDICT: PASS", "x", nonce="n1")
+        with self.assertRaises(ValueError):
+            providers.validate_review_text("OK\nSHA256: x\nVERDICT: PASS", "x", nonce="n1")

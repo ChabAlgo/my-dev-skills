@@ -1,5 +1,12 @@
 # 변경 이력
 
+## v1.1.0
+
+- T3 활성 공급자와 일회성 설정, 독립 세션 검토·Strict 재검토 및 호스트 제출 기록 검증을 추가했습니다.
+- 최초 선택을 네 단계로 분리하고 신규 다중 설정의 기반 모델 중복을 차단합니다. 기존 설정은 유지합니다.
+- 로컬 CLI 사전 점검과 custom 설치의 link·copy 레이아웃을 추가했습니다.
+- dev-council과 independent-review의 SKILL.md가 바뀌었습니다. Antigravity에서 `install.py antigravity --verify`가 Outdated를 보고하면 앱을 닫고 패키지 7개를 같은 드라이브의 검색 경로 밖으로 폴더째 백업 이동하세요. `install.py antigravity`로 재설치 후 다시 --verify를 실행하세요. 정션 내부를 삭제하지 마세요.
+
 ## v1.0.0
 
 첫 정식 배포판입니다. Python 3.11 이상이 필요합니다.

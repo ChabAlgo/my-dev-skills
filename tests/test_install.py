@@ -72,3 +72,45 @@ class InstallTests(unittest.TestCase):
         install.create_link(source, dest)
         with self.assertRaises(ValueError):
             install.verify_link(source, dest)
+
+    def test_custom_security(self):
+        bundle = Path(install.__file__).resolve().parent / "skills"
+        alias = self.bundle.parent / "alias"
+        install.create_link(self.bundle, alias)
+        builtin = self.roots[0]
+        builtin_sub = builtin / "sub"
+        builtin_sub.mkdir(parents=True)
+        with patch.object(Path, "home", return_value=self.bundle.parent):
+            for root in [Path("."), Path(r"\\server\share"), alias, self.bundle / "missing",
+                         bundle, bundle.parent, bundle / "dev-council", builtin, builtin.parent, builtin_sub]:
+                with self.subTest(root=root), self.assertRaises(ValueError):
+                    install.target_roots("custom", root)
+        for bad_target in ("antigravity", "all", "codex"):
+            with self.subTest(bad_target=bad_target), self.assertRaises(ValueError):
+                install.target_roots(bad_target, None, layout="link")
+
+    def test_custom_layouts(self):
+        for layout in ("auto", "link", "copy"):
+            root = self.bundle.parent / layout
+            root.mkdir()
+            roots = install.target_roots("custom", root, layout=layout)
+            self.assertEqual(install.install(self.bundle, roots, layout=layout), 7)
+            self.assertEqual(install.install(self.bundle, roots, True, layout), 7)
+            self.assertEqual(install.is_link(root / "dev-council"), layout != "copy")
+
+    def test_outdated_reinstall_preserves_other_skills(self):
+        root = self.roots[-1]
+        other = root / "unrelated-skill"
+        other.mkdir(parents=True)
+        (other / "SKILL.md").write_text("keep")
+        install.install(self.bundle, [root])
+        (self.bundle / "dev-council/SKILL.md").write_bytes(b"new")
+        with self.assertRaisesRegex(ValueError, "Outdated"):
+            install.install(self.bundle, [root], True)
+        backup = self.bundle.parent / "backup"
+        backup.mkdir()
+        for name in install.SKILLS:
+            (root / name).rename(backup / name)
+        install.install(self.bundle, [root])
+        self.assertEqual(install.install(self.bundle, [root], True), 7)
+        self.assertEqual((other / "SKILL.md").read_text(), "keep")

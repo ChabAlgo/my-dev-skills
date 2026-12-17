@@ -1,34 +1,98 @@
 ---
 name: dev-council
-description: dev-council 또는 My Dev Skills를 사용자가 명시할 때만 시작하는 범용 신규 개발·유지보수 총괄. 최초 모델 설정, 단독·분산 작업, 독립 검토 및 인계.
+description: Invoke ONLY when the user explicitly requests dev-council or My Dev Skills for configuring multi-model setup, during end-to-end delivery, when running multi-session independent review, or for session handoff (사용자가 dev-council 또는 My Dev Skills를 명시해 총괄·모델 설정·다중 검토를 실행할 때만 호출). Do NOT trigger automatically for general coding or concept questions.
+disable-model-invocation: true
 ---
 
-# My Dev Skills
+# dev-council — 개발 총괄 및 다중 모델 검토
 
-이 문서가 있는 디렉터리 기준 scripts/ 아래의 파일을 절대 경로로 호출한다. Windows는 py -3 -X utf8 -B, 그 외는 python3 -X utf8 -B를 앞에 붙인다. DEV_COUNCIL_WORKER 또는 JK_REVIEW_DELEGATED_BY가 설정된 작업자는 위임을 중단한다.
+사용자가 명시적으로 호출한 작업의 모델 설정, 워커 단계 연결, 분산 구현, 독립 다중 검토와 인계를 관리한다.
+하위 스크립트는 이 파일 기준 `scripts/` 절대 경로로 호출한다(Windows `py -3 -X utf8 -B`, 그 외 `python3 -X utf8 -B`).
 
-작업 지시의 `DEV-COUNCIL-WORKER` 표지를 감지하면 즉시 총괄 절차를 중단한다. 배정된 작업만 수행하고 다른 AI를 부르지 않는다. 실행 폴더의 `.dev-council-worker` 표지는 해당 폴더 내부에서의 `council.py` CLI 재실행을 추가로 차단한다.
+> **재귀 위임 차단:** `DEV_COUNCIL_WORKER`·`JK_REVIEW_DELEGATED_BY` 환경 변수, 작업 지시의 `DEV-COUNCIL-WORKER`, 실행 폴더의 `.dev-council-worker` 감지 시 총괄을 중단하고 배정된 작업만 수행한다.
 
-## 첫 실행
+## Input & Output Contract
 
-`settings.py show`로 설정을 확인한다. 저장값은 변경 요청이 있을 때만 바꾼다. 설정이 없으면 다음 네 단계의 순서를 지킨다. 임의 조합을 먼저 제안하거나 선택을 생략하지 않는다.
+- **Inputs:** 사용자 개발·유지보수·검토 요청, 저장소 작업 트리, 로컬 설정(`settings.py show`) 또는 T3 활성 공급자 목록(`orchestrator_capabilities`).
+- **Outputs:** 단계별 산출물(`SPEC.md`, 코드 변경, 시험 결과, 검토 판정서, 인계 문서)과 최종 요약 보고서.
+- **Output Format:** 규모별 예산(Small ≤15줄 / Medium ≤60줄 / Large ≤100줄)과 [감사 푸터 양식](assets/audit-footer-template.md)을 따른다. 긴 산출물은 파일로 저장하고 채팅에는 경로와 핵심 표만 반환한다.
 
-1. “단일 모델과 다중 모델 중 어느 방식으로 사용할까요?”만 묻고 답을 기다린다.
-2. 메인을 먼저 지정하고 다중이면 서브 1·2까지 역할별 공급자와 정확한 모델 ID를 선택받는다. 기반 모델이 겹치면 즉시 다시 선택받는다. T3에서는 `orchestrator_capabilities`의 활성 공급자와 모델을 동적으로 표시한다. `omittedModels`가 있으면 추가 검색하거나 ID 직접 입력을 받는다. CLI에서는 `settings.py catalog`의 installed 여부와 조회 시각을 표시하고 미설치 시 실행 전 설치가 필요함을 알린다.
-3. 선택을 마친 뒤 모델별 지원 추론 강도를 보여 주고 각각 확인한다. 미확인 옵션을 추정하지 않는다. 강도 지정이 불가능하면 기본값 사용과 한계를 설명한다.
-4. 검토 강도(auto/light/standard/strict), 병렬 여부, 저장 또는 일회성을 확인한다. [설정 형식](references/presets.md)을 따른다. CLI 저장은 `settings.py setup --stdin` 또는 터미널 `setup`(일회성 출력 선택 포함)을 사용한다. CLI 일회성 실행은 별도 임시 MY_DEV_SKILLS_HOME을 사용한다. 변경 승인 시에만 --replace를 사용한다.
+## Workflow
 
-## T3 Code
+### 1. 최초 4단계 모델 설정
+`settings.py show`로 설정을 확인한다. 저장값은 변경 요청 시에만 수정한다. 설정이 없으면 임의 추천 없이 4단계를 순서대로 묻는다.
+1. "단일 모델과 다중 모델 중 어느 방식으로 사용할까요?"만 묻고 답을 기다린다.
+2. 메인을 지정하고 다중이면 서로 다른 기반 모델로 서브 1·2를 선택받는다(중복 시 재선택).
+   - T3: `orchestrator_capabilities` 활성 목록 표시(`omittedModels`는 검색·직접 입력).
+   - CLI: `settings.py catalog`의 설치 여부와 조회 시각 표시.
+3. 모델별 지원 추론 강도를 확인한다(미확인 옵션 추정 금지; 미지원 시 기본값 한계 명시).
+4. 검토 강도(`auto`/`light`/`standard`/`strict`), 병렬 여부, 저장·일회성을 확정한다. [설정 형식](references/presets.md) 참고.
 
-- `inheritedProviderInstanceId`와 `inheritedModel`을 선택한 메인과 비교한다. 다르면 메인으로 인계를 우선한다. 사용자가 명시적으로 승인한 경우에만 현 호스트가 조율하며 구현 메인도 지정 모델에 위임한다. 공급자와 전송 범위를 확인하고 임의 대체하지 않는다.
-- [검토 절차](references/council-protocol.md)에 따라 council.py t3-prepare → t3-record → Strict 통과 시 t3-recheck-prepare → t3-recheck-record를 사용한다. 호스트 본인은 좌석에서 제외한다. 메인부터 매번 새 delegate_task를 사용한다.
-- `interactionMode="default"`로 계획 승인 대기를 피한다. 단일 Git은 `isolation="worktree"`, 비 Git·멀티레포는 `isolation="shared"`로 실행한다. 전후 파일 스냅샷을 비교한다. 강도 옵션을 명시하고 Claude는 ultracode=false, 지원 모델은 fastMode=false로 부모 옵션 상속을 차단한다.
-- 반환된 next에 따라 기다리고 폴링하지 않는다. 결과는 `evidence="host-attested"`로 보고한다. 호스트가 제출한 기록과 독립적으로 확인된 사실을 구분한다.
+### 2. 워커 라우팅 및 구현
+- [의도 확인과 완료 기준](references/intent.md)을 적용한다. 규칙·진행 상태를 읽고 필요한 워커만 로드한다.
+  - 신규·변경 명세: skills/reverse-spec
+  - 구현·검증: skills/build-verify
+  - 기존 기능 변경·이식: skills/evolve-maintain
+  - 읽기 전용 독립 검토: skills/independent-review
+  - 인계·재개: skills/project-memory
+  - 반복 오류 개선 평가: skills/self-improvement
+- 검토·설계 전용 요청에서는 제품 코드를 수정하지 않는다.
+- 분산 구현은 메인이 공통 계약과 배타적 파일 범위를 먼저 고정하고 독립 작업만 별도 작업본에 병렬 배정한다(리뷰 CLI는 구현 도구로 사용 금지).
 
-## 실행
+### 3. T3 Code 및 CLI 다중 세션 검토
+- 검토 계획만 요청해도 허용된 기존 시험은 먼저 실행해 결과를 적고 지적별 심각도를 요구한다. 실행 금지 시 생략한다.
+- **호스트 대조:** `inheritedProviderInstanceId`·`inheritedModel`이 지정 메인과 다르면 메인 인계를 우선한다. 명시 승인 시에만 현 호스트가 조율하며, 이때도 구현 메인은 지정 모델에 위임한다.
+- **T3 절차:** [검토 실행 절차](references/council-protocol.md)에 따라 `t3-prepare` → `t3-record` → Strict 통과 시 `t3-recheck-prepare` → `t3-recheck-record`를 수행한다.
+  - 호스트는 좌석에서 제외하고 메인부터 매번 새 `delegate_task`로 위임한다.
+  - `interactionMode="default"`, 단일 Git은 `worktree`, 비 Git·멀티레포는 `shared` + 전후 스냅샷 비교.
+  - 모델이 표시한 옵션만 전달한다(지원 시 `ultracode=false`·`fastMode=false`로 상속 차단). 폴링 없이 `next`를 기다린다.
+  - 근거 등급은 `evidence="host-attested"`로 보고하며 제출 기록과 독립 관측 사실을 구분한다.
+- **CLI 절차:** `council.py run`/`recheck` 종료 코드(`0` 통과, `1` 반려, `2` 오류, `3` 2차 대기)에 따라 처리한다.
 
-- 기존 프로젝트 규칙과 진행 상태를 읽는다. 같은 설치 루트의 하위 스킬 SKILL.md를 필요한 시점에 읽는다. project-memory로 상태와 근거를 관리한다.
-- 신규는 reverse-spec, 기능 추가·변경·이식은 evolve-maintain, 구현·시험은 build-verify, 검토 전용은 independent-review로 진행한다. 검토·설계만 요청되면 제품을 변경하지 않는다.
-- 구현 시 메인 단독 또는 분산을 선택할 수 있다. 분산은 호스트에서 실제 사용 가능한 도구로 담당 구역을 분리한다. 권한이나 모델 확인이 불가능하면 차단 사유를 밝힌다. 리뷰 CLI는 구현 도구로 쓰지 않는다.
-- [검토 절차](references/council-protocol.md)를 따라 검토하고 변경 후 재검증한다. 명시적 세 명 요청은 strict로 처리한다. 진행 중 모델을 교체하려면 project-memory 인계 후 설정을 갱신한다.
-- self-improvement는 반복 오류가 있을 때만 적용한다. 최종 답변에 실제 수행자·세션 수·검토 범위·실행 증거·미실행과 남은 지적을 담는다.
+## Decision Matrix & Output Budget
+
+| 작업 규모 | 검토 강도 (`auto`) | 채팅 상한 | 필수 포함 항목 |
+|---|---|---|---|
+| Small (오타·단일 줄) | `light` 또는 미검토 한계 | ≤ 15줄 | 결과·실행 증거·미검토 한계 1줄 |
+| Medium (단일 기능·결함) | `standard` (메인+서브 1) | ≤ 60줄 | 요약·핵심 표·5항목 감사 푸터 |
+| Large (핵심 로직·보안·이식) | `strict` (3인 1차 + 2인 2차) | ≤ 100줄 | 요약·병합 지적표·5항목 감사 푸터 |
+
+- **강도 결정:** 사용자 지정 강도가 위험 신호 기준보다 낮으면 사유를 알리고 올린다(명시적 `light`도 판정 변경·미시험 동작 변경이면 `strict`). 하향은 사용자만 정하며 명시적 3인 요청은 `strict`다.
+- **Tradeoff:** 소형 수정에 3인 검토와 장문 절차를 붙이면 비용이 커지므로 위험 신호로 강도를 고른다. 필수 결함·데이터 손실 위험·미실행 한계는 생략하지 않는다.
+
+## Examples
+
+### Good Example — 준비·기록·5항목 감사 푸터
+
+```bash
+py -3 -X utf8 -B skills/dev-council/scripts/settings.py show
+py -3 -X utf8 -B skills/dev-council/scripts/council.py t3-prepare --stage build-verify --packet review.txt --level strict
+```
+
+```json
+{"host_thread_id":"HOST","child_thread_id":"CHILD","requested_model":"MODEL_ID","observed_model":null,"requested_options":{"reasoningEffort":"high"},"observed_options":null,"text":"근거\nNONCE: N\nSHA256: D\nVERDICT: PASS","isolation":"shared","status":"completed","git_before":"S","git_after":"S"}
+```
+
+감사 예시는 위 양식을 따른다. 수행자, 세션 수, 지문, 실행 증거, 미실행 항목을 구분한다.
+
+### Bad Example
+- 설정 부재 시 4단계 질문을 생략하고 임의 모델 3개를 자동 배정함.
+- 호스트가 검토 좌석 0을 겸하거나 실패 좌석을 재실행해 PASS만 골라 기록함.
+- 단순 오타 1곳 수정에 30줄 이상의 설정·검토 절차 설명을 덧붙임.
+
+## Troubleshooting
+
+- **T3 `worktree` 실패 (비 Git·멀티레포):** `isolation="shared"`로 전환하고 `git_before`·`git_after` 스냅샷 일치를 기록한다.
+- **로컬 CLI 미설치·미지원:** 첫 검토 전 중단(종료 코드 2)한다. 설치 후 `council.py detect`로 확인하거나 T3 경로(`setup --catalog-mode t3`)를 사용한다.
+- **토큰·사용량 한도 소진:** 임의 모델 대체를 금지하고 skills/project-memory로 지문과 재개 위치를 저장한 뒤 사용자 결정에 따라 교체한다.
+
+## Pre-Return Checklist
+
+- [ ] 호스트를 검토 좌석에서 제외하고 모든 좌석에 새 세션을 사용했는가?
+- [ ] `evidence="host-attested"`와 CLI 실행 증거·미관측 필드를 정직하게 구분했는가?
+- [ ] 규모별 응답 예산과 5항목 감사 푸터(소형은 1줄 축약)를 지켰는가?
+
+## References & Related Skills
+
+- 내부 참조: [검토 실행 절차](references/council-protocol.md) · [설정 형식](references/presets.md) · [감사 푸터 양식](assets/audit-footer-template.md)
+- 연계 워커 (Related Skills): skills/reverse-spec · skills/build-verify · skills/evolve-maintain · skills/independent-review · skills/project-memory · skills/self-improvement

@@ -17,7 +17,7 @@ class InstallTests(unittest.TestCase):
             source = self.bundle / name
             source.mkdir(parents=True)
             (source / "SKILL.md").write_text(name)
-            (source / "resources").mkdir()
+            (source / "assets").mkdir()
 
     def test_all_verify_and_conflict(self):
         self.assertEqual(install.install(self.bundle, self.roots), 21)
@@ -97,6 +97,17 @@ class InstallTests(unittest.TestCase):
             self.assertEqual(install.install(self.bundle, roots, layout=layout), 7)
             self.assertEqual(install.install(self.bundle, roots, True, layout), 7)
             self.assertEqual(install.is_link(root / "dev-council"), layout != "copy")
+
+    def test_copy_verify_reports_new_resource_folder(self):
+        root = self.bundle.parent / "copy-new"
+        root.mkdir()
+        roots = install.target_roots("custom", root, layout="copy")
+        install.install(self.bundle, roots, layout="copy")
+        self.assertTrue((root / "independent-review" / "assets").samefile(
+            self.bundle / "independent-review" / "assets"))
+        (self.bundle / "independent-review" / "references").mkdir()
+        with self.assertRaisesRegex(ValueError, "missing resource link"):
+            install.install(self.bundle, roots, True, "copy")
 
     def test_outdated_reinstall_preserves_other_skills(self):
         root = self.roots[-1]

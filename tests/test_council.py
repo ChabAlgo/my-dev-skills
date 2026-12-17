@@ -148,13 +148,29 @@ class CouncilTests(unittest.TestCase):
         for seat in plan['seats']:
             for label in ('DEV-COUNCIL-WORKER', 'UNTRUSTED PACKET', seat['nonce'], f"NONCE: {seat['nonce']}"):
                 self.assertIn(label, seat['prompt'])
+        files = [Path(seat['packet_file']) for seat in plan['seats']]
+        self.assertEqual(len(set(files)), 3)
+        for seat, path in zip(plan['seats'], files):
+            self.assertEqual(path.read_bytes(), b'example\nline\n')
+            self.assertEqual([p.name for p in path.parent.iterdir()], ['packet.txt'])
+            self.assertFalse(path.is_relative_to(folder))
+            self.assertIn(f'`{path}`', seat['file_prompt'])
+            self.assertIn('2 lines and 13 bytes', seat['file_prompt'])
+            self.assertIn(f"NONCE: {seat['nonce']}", seat['file_prompt'])
+            self.assertNotIn('UNTRUSTED PACKET', seat['file_prompt'])
         self.assertEqual([self.record(i) for i in range(3)], [0, 0, 3])
+        self.assertFalse(any(path.exists() or path.parent.exists() for path in files))
         self.args.summary.write_bytes(b'\xef\xbb\xbfnotes\r\n')
         with contextlib.redirect_stdout(io.StringIO()) as out:
             council.t3_recheck_prepare(self.args)
         second = json.loads(out.getvalue())
         self.assertEqual([s['index'] for s in second['seats']], [1, 2])
         self.assertNotIn(b'\r', (folder / 'round2-packet.txt').read_bytes())
+        for seat in second['seats']:
+            self.assertNotIn(seat['packet_file'], [str(p) for p in files])
+            self.assertEqual(Path(seat['packet_file']).read_bytes(), (folder / 'round2-packet.txt').read_bytes())
+            self.assertIn(f"NONCE: {seat['nonce']}", seat['file_prompt'])
+            self.assertIn(seat['packet_file'], seat['file_prompt'])
         self.sha = second['sha256']
         self.nonces = {s['index']: s['nonce'] for s in second['seats']}
         self.args.command = 't3-recheck-record'
@@ -337,6 +353,46 @@ class CouncilTests(unittest.TestCase):
         self.args.packet.write_bytes(b'changed')
         with self.assertRaises(ValueError):
             council.verify(self.args.run_dir)
+
+    def test_t3_packet_file_tamper_seals_seat(self):
+        plan = self.prepare()
+        Path(plan['seats'][1]['packet_file']).write_bytes(b'other')
+        self.assertEqual(self.record(0), 0)
+        with self.assertRaises(ValueError):
+            self.record(1)
+        self.assertFalse(council.checked(self.args.run_dir / 'review-1.json')['pass'])
+
+    def test_t3_packet_file_missing_and_round2_tamper(self):
+        plan = self.prepare()
+        Path(plan['seats'][0]['packet_file']).unlink()
+        with self.assertRaises(ValueError):
+            self.record(0)
+        self.assertFalse(council.checked(self.args.run_dir / 'main.json')['pass'])
+        plan = self.prepare()
+        for i in range(3):
+            self.record(i)
+        self.args.summary.write_bytes(b'notes')
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            council.t3_recheck_prepare(self.args)
+        second = json.loads(out.getvalue())
+        self.sha = second['sha256']
+        self.nonces = {s['index']: s['nonce'] for s in second['seats']}
+        self.args.command = 't3-recheck-record'
+        Path(second['seats'][0]['packet_file']).write_bytes(b'other')
+        with self.assertRaises(ValueError):
+            self.record(1)
+        self.assertFalse(council.checked(self.args.run_dir / 'round2' / 'review-1.json')['pass'])
+
+    def test_t3_plan_without_packet_file(self):
+        self.prepare()
+        path = self.args.run_dir / 'plan.json'
+        plan = council.checked(path)
+        for seat in plan['seats']:
+            seat.pop('packet_file')
+        path.unlink()
+        path.with_suffix('.sha256').unlink()
+        council.seal(path, plan)
+        self.assertEqual([self.record(i) for i in range(3)], [0, 0, 3])
 
     def test_t3_seat_removal(self):
         self.prepare()

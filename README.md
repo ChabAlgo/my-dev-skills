@@ -1,6 +1,6 @@
 # My Dev Skills
 
-[![버전](https://img.shields.io/badge/version-1.1.0-blue)](VERSION) [![Python](https://img.shields.io/badge/Python-3.11%2B-green)](https://www.python.org/)
+[![버전](https://img.shields.io/badge/version-1.2.0-blue)](VERSION) [![Python](https://img.shields.io/badge/Python-3.11%2B-green)](https://www.python.org/)
 
 [최신 ZIP 다운로드](https://github.com/ChabAlgo/my-dev-skills/releases/latest/download/my-dev-skills.zip) · [버전별 다운로드](https://github.com/ChabAlgo/my-dev-skills/releases) · [변경 이력](CHANGELOG.md) · [현재 버전](VERSION)
 
@@ -15,6 +15,22 @@ Codex, Claude Code, Antigravity에서 요구사항 정리부터 구현·검증·
 | 변경 사항 독립 검토 | independent-review |
 | 다음 세션에 결정과 남은 작업 전달 | project-memory |
 | 반복 오류의 개선안 비교 | self-improvement |
+
+## 실행 도구
+
+[위험도 분류·검증 기록·상태와 재개](RUNTIME.md)에서 실행 예시를 확인하세요. 검토 준비 시 전체 변경분을 `--diff`로 전달하면 자동 분류 결과와 직접 지정한 검토 강도 중 높은 쪽을 적용합니다. 판정식, PLC, 인터록 등은 엄격 검토 대상입니다. 키워드만으로 사용자 의도나 시험 유무를 확정할 수 없으므로 호스트가 누락된 위험을 확인합니다.
+
+## 원하는 결과를 전달하는 방법
+
+평소 쓰는 말로 요청하세요. 기존 코드와 문서에서 확인할 수 있는 내용은 먼저 조사하고, 결과가 달라지는 결정만 질문합니다. 한 번 정한 조건은 다시 묻지 않습니다.
+
+> $dev-council 불량 이미지를 저장해 줘. 기존 판정은 유지하고 저장이 실패해도 검사는 계속돼야 해.
+
+이 경우 저장 대상과 장애 시 동작을 각각 시험하고, 기존 판정이 바뀌지 않았는지도 확인합니다. 보관 기간처럼 결정되지 않은 조건은 가정과 구분합니다. 검토만 원하면 “코드 수정 없이 검토만”을 덧붙이세요.
+
+- 작은 요청은 결과와 시험 근거만 간단히 보고합니다. 여러 단계 작업은 [사용자 의도 확인과 완료 기준](skills/dev-council/references/intent.md)에 따라 요구별로 진행 상태를 추적합니다.
+- **호환성 안내** 1.2에서는 하위 스킬을 직접 호출하면 해당 작업만 수행합니다. 여러 모델의 독립 검토와 교차 검토가 필요하면 `$dev-council`을 명시하세요.
+- 사용량이나 시간을 줄이기 위해 필수 요구를 생략하지 않습니다. 계정별 사용량을 읽을 수 없으면 미상으로 표시합니다.
 
 ## 실행 환경 선택
 
@@ -32,7 +48,7 @@ Codex, Claude Code, Antigravity에서 요구사항 정리부터 구현·검증·
 **Git** 특정 버전을 받으려면 원하는 릴리스 태그로 복제하세요.
 
 ```sh
-git clone --branch v1.1.0 https://github.com/ChabAlgo/my-dev-skills.git
+git clone --branch v1.2.0 https://github.com/ChabAlgo/my-dev-skills.git
 cd my-dev-skills
 ```
 
@@ -65,25 +81,23 @@ py -3 -X utf8 -B install.py custom "D:\Other\skills" --layout copy
 | Claude Code | ~/.claude/skills |
 | Antigravity | ~/.gemini/config/skills |
 
-설치는 Windows 정션 또는 심볼릭 링크를 만듭니다. Antigravity는 검색을 위해 실제 디렉터리에 SKILL.md를 복사하고 하위 폴더를 연결합니다. 업데이트 후 이 파일이 달라지면 --verify가 알려줍니다. 이때 아래 재설치 절차에 따라 패키지 7개 폴더를 검색 경로 밖으로 백업 이동한 뒤 재설치하세요. 기존 이름이 있으면 설치 전에 중단합니다. 저장소를 이동하면 연결이 끊깁니다. 업데이트는 현재 위치에서 검토한 버전을 적용하고 --verify로 확인합니다. 설치된 앱에서는 새 세션을 열어 스킬 목록을 확인합니다.
+설치는 정션 또는 심볼릭 링크를 사용합니다. 설치 원본 폴더를 유지하고 앱에서 새 세션을 여세요.
 
 ## 업데이트와 이전 버전 복원
 
-Git 사용자는 설치 원본에서 로컬 수정 사항을 먼저 백업하고 아래 마지막 명령의 태그를 원하는 버전으로 바꾸세요.
+Git 사용자는 기존 설치와 별도인 새 복제본에서 원하는 태그로 이동하세요.
 
-```sh
-git status --short
-git fetch --tags
-git tag --list --sort=-v:refname
-git switch --detach v1.1.0
-```
+    git fetch --tags
+    git switch --detach v1.2.0
 
-이전 버전으로 복원하려면 마지막 명령에서 `v1.0.0` 등 이전 태그를 지정하세요. 개인 설정과 대상 파일도 해당 버전의 백업을 보관하세요.
+이전 폴더는 보존하고 원하는 태그의 ZIP을 **새 폴더**에 풀어 실행하세요. 아래 예시는 Antigravity용입니다. 앱에 맞게 대상을 변경하세요.
 
-ZIP 사용자는 앱을 닫고 기존 원본 폴더를 백업한 뒤 새 ZIP의 내용을 기존 경로에 배치하세요. 복원할 때도 백업을 같은 경로에 놓습니다.
+    py -3 -X utf8 -B install.py antigravity --status
+    py -3 -X utf8 -B install.py antigravity --update --dry-run
+    py -3 -X utf8 -B install.py antigravity --update
+    py -3 -X utf8 -B install.py antigravity --verify
 
-변경 후 설치할 때 선택한 대상으로 다시 검증하세요. Codex만 설치했다면 `py -3 -X utf8 -B install.py codex --verify`를 실행합니다. 검증 후 앱에서 새 세션을 시작하세요.
-
+복구 전에는 `--rollback --dry-run`으로 계획을 확인합니다. 롤백은 설치 링크와 폴더를 복구합니다. 원본 파일을 덮어쓰면 옛 내용은 복구되지 않습니다. [백업 선택과 복구 안내](INSTALL-UPDATE.md)를 참고하세요.
 ### 초기 개발판 또는 Antigravity 재설치
 
 기존 이름 충돌이나 Outdated 오류가 발생하면 다음 순서로 해당 앱만 다시 설치하세요.
@@ -99,7 +113,7 @@ ZIP 사용자는 앱을 닫고 기존 원본 폴더를 백업한 뒤 새 ZIP의 
 
 ## T3에서 사용하기
 
-T3의 Codex에서 사용한다면 codex 대상으로 설치합니다. T3에 “dev-council로 로컬 CLI 없이 활성 공급자를 보여주고 Strict 검토해줘”라고 요청하세요. 호스트가 모델 선택을 확인하고 각 검토를 새 하위 대화에 위임합니다. 스크립트는 자료 준비와 결과 검증을 담당합니다. 비밀과 개인정보는 전송 전에 제외하세요.
+T3의 Codex에서 사용한다면 `codex` 대상으로 설치합니다. Claude Code에서는 `dev-council`에 `disable-model-invocation: true`가 설정되어 있으므로 자연어 대신 `/dev-council` 또는 `$dev-council`로 명시 호출하세요(예: “`/dev-council` 로컬 CLI 없이 활성 공급자를 보여주고 Strict 검토해줘”). 호스트가 모델 선택을 확인하고 각 검토를 새 하위 대화에 위임합니다. 스크립트는 자료 준비와 결과 검증을 담당합니다. 비밀과 개인정보는 전송 전에 제외하세요.
 
 ## 처음 시작하기
 
@@ -154,7 +168,7 @@ Windows에서는 .cmd와 .ps1 실행 래퍼를 지원하지 않습니다. 네이
 
 | 수준 | 1차 | 2차 |
 |---|---|---|
-| auto (권장) | 스크립트 기본값은 reverse-spec에서 standard, 나머지는 strict | 선택된 강도에 따름 |
+| auto (권장) | 호스트가 변경 위험 신호로 light·standard·strict 중 하나를 정해 전달합니다. auto를 그대로 넘기면 reverse-spec은 standard, 나머지는 strict입니다. | 선택된 강도에 따름 |
 | light | 메인 1회 | 없음 |
 | standard | 메인과 서브 1명 | 없음 |
 | strict | 메인과 서브 2명 | 서브 2명 재검토 |
@@ -169,15 +183,21 @@ run과 recheck의 종료 코드 0은 검토 통과, 1은 반려, 2는 오류입�
 
 ### T3 Code
 
-호스트가 `council.py t3-prepare`로 받은 각 좌석의 prompt와 target을 새 작업에 전달하고 `t3-record`로 응답을 기록합니다. RECORDED는 일부 좌석만 완료된 상태입니다. Strict 1차 통과 후 `t3-recheck-prepare`와 `t3-recheck-record`로 두 명이 다시 검토합니다. 호스트는 검토 인원에서 제외합니다. [입력 JSON과 전체 명령](skills/dev-council/references/council-protocol.md)을 참고하세요. 실제 모델을 관측하지 못한 경우에는 그 한계를 보고합니다.
+호스트가 `council.py t3-prepare`로 받은 각 좌석의 prompt와 target을 새 작업에 전달하고 `t3-record`로 응답을 기록합니다. RECORDED는 일부 좌석만 완료된 상태입니다. Strict 1차 통과 후 `t3-recheck-prepare`와 `t3-recheck-record`로 두 명이 다시 검토합니다. 호스트는 검토 인원에서 제외합니다. 검토본이 크면 각 좌석의 file_prompt로 좌석 전용 폴더의 검토본 파일을 읽게 할 수 있고, 기록할 때 파일 해시를 다시 확인합니다. [입력 JSON과 전체 명령](skills/dev-council/references/council-protocol.md)을 참고하세요. 실제 모델을 관측하지 못한 경우에는 그 한계를 보고합니다.
 
 ## 스킬 구성 및 검증
 
 [총괄](skills/dev-council/SKILL.md) · [설계](skills/reverse-spec/SKILL.md) · [구현](skills/build-verify/SKILL.md) · [유지보수](skills/evolve-maintain/SKILL.md) · [검토](skills/independent-review/SKILL.md) · [인계](skills/project-memory/SKILL.md) · [개선](skills/self-improvement/SKILL.md)
 
-구현 분배, 인계, 회귀 시험과 개선 후보 관리는 호스트가 각 스킬 지침에 따라 수행합니다. CLI 자동화 범위는 설정, 검토, 설치입니다. 초기판의 자동 대체 및 임의 명령 프리셋은 제거했습니다.
+구현 분배, 인계, 회귀 시험과 개선 후보 관리는 호스트가 각 스킬 지침에 따라 수행합니다. `dev-council`은 명시 호출 전용 총괄(`disable-model-invocation: true`)이며 나머지 6개 스킬은 독립 실행 가능한 순수 워커로 동작합니다. 세부 규칙(`references/`)과 재사용 양식(`assets/`)은 필요할 때만 읽도록 분리했습니다: [작업 계획](skills/build-verify/assets/plan-template.md) · [원인 우선 디버깅](skills/build-verify/references/debugging.md) · [검토 관점과 지적 처리](skills/independent-review/references/review-guide.md) · [분야별 점검표](skills/independent-review/references/domain-checks.md) · [감사 푸터 양식](skills/dev-council/assets/audit-footer-template.md). CLI 자동화 범위는 설정, 검토, 설치입니다. 초기판의 자동 대체 및 임의 명령 프리셋은 제거했습니다.
 
     py -3 -X utf8 -B -m unittest discover -s tests
     py -3 -X utf8 -B skills/dev-council/scripts/council.py self-test
+
+`tests/test_skills.py`는 스킬 폴더와 설치 목록 일치, `SKILL.md` 머리말·트리거·8 KB 이하 크기, 총괄/워커 역할 경계, 하네스 이식성, `references/`·`assets/` 표준 구조, 내부 상대 링크·교차 참조, README 내부 링크, `VERSION`·배지·변경 이력의 버전 일치를 검사합니다. 105문항 트리거 평가와 배포·ZIP 누락 검증은 [평가 및 배포 무결성 안내](EVALUATION.md)를 참고하세요.
+
+## 참고한 프로젝트
+
+v1.2.0의 작업 계획, 시험 우선 구현, 원인 우선 디버깅, 완료 전 실행 증거, 검토 반영 방식은 [obra/superpowers](https://github.com/obra/superpowers)(MIT, 522986d)를, 검토 관점 배정·지적 병합·심각도 기준·분야별 점검과 스킬 구조 자동 검사는 [wshobson/agents](https://github.com/wshobson/agents)(MIT, ec7a90c)를 참고해 우리 절차에 맞게 다시 썼습니다. 원문을 복사하지 않았으며 앱별 변환기와 플러그인 체계는 포함하지 않았습니다.
 
 [MIT License](LICENSE)

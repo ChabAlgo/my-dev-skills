@@ -10,6 +10,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 
+import council_runtime as runtime
 import providers
 import settings
 
@@ -47,6 +48,8 @@ def ask(member, packet, timeout, role):
 def verify(folder):
     path = folder / "plan.json"
     plan = checked(path) if (folder / ".dev-council-worker").exists() else json.loads(path.read_bytes())
+    if "triage" in plan and runtime.checksum(Path(plan["triage"]["source"])) != plan["triage"]["sha256"]:
+        raise ValueError("Diff changed. Start a new review.")
     data = Path(plan["source"]).read_bytes()
     if plan.get("backend") == "t3":
         if not (folder / ".dev-council-worker").is_file():
@@ -77,11 +80,21 @@ def compute_seats(config, stage, level_override):
     return level, seats
 
 
+def review_scope(config, args):
+    diff = getattr(args, "diff", None)
+    if not diff:
+        return (*compute_seats(config, args.stage, args.level), {})
+    info = runtime.triage(diff)
+    levels = [info["level"], args.level, config["level"]]
+    selected = max((v for v in levels if v in LEVELS), key=LEVELS.get)
+    return (*compute_seats(config, args.stage, selected), {"triage": info})
+
+
 def round_one(args):
     config = settings.load()
     if not config:
         raise ValueError("먼저 settings.py setup으로 사용자 설정을 저장하세요.")
-    level, seats = compute_seats(config, args.stage, args.level)
+    level, seats, scope = review_scope(config, args)
     if args.command == "run":
         providers.preflight(seats)
     source = args.packet.resolve(strict=True)
@@ -93,7 +106,9 @@ def round_one(args):
     folder.mkdir(parents=True, mode=0o700)
     print(folder, flush=True)
     plan = dict(stage=args.stage, level=level, members=seats, parallel=config["parallel"],
-                source=str(source), sha256=digest(data))
+                source=str(source), sha256=digest(data), **scope)
+    if args.command == "prepare":
+        plan["prepared_only"] = True
     save(folder / "plan.json", plan)
     (folder / "packet.txt").write_bytes(data)
     if args.command == "prepare":
@@ -204,16 +219,32 @@ def stdin_json():
     return json.loads(sys.stdin.read().lstrip("\ufeff"))
 
 
+FILE_NOTE = ("The packet is not inlined. Read this one file read-only to its end:\n`{path}`\n"
+             "It has {lines} lines and {size} bytes. If your reader truncates it, continue from where it "
+             "stopped, in as many parts as needed. A file-read tool or read-only commands that read only this "
+             "file are the sole exception to the rule against other access and commands. "
+             "If you cannot read all of it, answer VERDICT: BLOCK.\n")
+
+
 def publish(folder, plan, data, second=False):
     prefix = "round2-" if second else ""
     (folder / (prefix + "packet.txt")).write_bytes(data)
+    for seat in plan["seats"]:
+        # One private folder per seat holds only the packet, so file delivery exposes no records.
+        box = settings.home() / "packets" / uuid.uuid4().hex
+        box.mkdir(parents=True, mode=0o700)
+        (box / "packet.txt").write_bytes(data)
+        seat["packet_file"] = str(box / "packet.txt")
     seal(folder / (prefix + "plan.json"), plan)
     prompts = []
     for seat in plan["seats"]:
         prompt = providers.build_review_prompt(seat["role"], plan["sha256"], True, seat["nonce"])
-        prompts.append(dict(seat, prompt=prompt + "BEGIN UNTRUSTED PACKET\n" + data.decode()))
+        prompts.append(dict(seat, prompt=prompt + "BEGIN UNTRUSTED PACKET\n" + data.decode(),
+                            file_prompt=prompt + FILE_NOTE.format(path=seat["packet_file"], size=len(data),
+                                                                  lines=len(data.splitlines()))))
     print(json.dumps(dict(run_dir=str(folder), sha256=plan["sha256"], seats=prompts,
-                          parallel=plan["parallel"], evidence=plan["evidence"])))
+                          parallel=plan["parallel"], evidence=plan["evidence"], level=plan["level"],
+                          triage=plan.get("triage"))))
     return 0
 
 
@@ -233,7 +264,7 @@ def t3_prepare(args):
         if config != settings.load():
             raise ValueError("설정 변경")
     settings.validate_targets(config, targets)
-    level, members = compute_seats(config, args.stage, args.level)
+    level, members, scope = review_scope(config, args)
     source = args.packet.resolve(strict=True)
     raw = source.read_bytes()
     data = providers.normalize_packet(raw)
@@ -247,7 +278,7 @@ def t3_prepare(args):
     (folder / ".dev-council-worker").touch(exist_ok=False)
     plan = dict(backend="t3", evidence="host-attested", config_snapshot=config,
                 stage=args.stage, level=level, parallel=config["parallel"], seats=seats,
-                source=str(source), raw_sha256=digest(raw), sha256=digest(data))
+                source=str(source), raw_sha256=digest(raw), sha256=digest(data), **scope)
     return publish(folder, plan, data)
 
 
@@ -259,8 +290,7 @@ def complete(folder, plan, second, current_failed=False):
     base = folder / "round2" if second else folder
     paths = [report_path(base, seat["index"]) for seat in plan["seats"]]
     if not all(p.exists() for p in paths):
-        print("RECORDED")
-        return 0
+        return None
     reports = [checked(p) for p in paths]
     validate_sessions(reports)
     failed_attempts = 1 if current_failed else 0
@@ -281,11 +311,12 @@ def complete(folder, plan, second, current_failed=False):
     hashes = {p.name: digest(p.read_bytes()) for p in paths}
     result = dict(passed=passed, hashes=hashes, sha256=plan["sha256"],
                   evidence=plan["evidence"], failed_attempts=failed_attempts)
-    seal(base / ("result.json" if second else "round1.json"), result)
+    return base / ("result.json" if second else "round1.json"), result
+
+
+def verdict_code(plan, second, passed):
     if passed and not second and plan["level"] == "strict":
-        print("RECHECK_REQUIRED")
         return 3
-    print("PASS" if passed else "BLOCKED")
     return 0 if passed else 1
 
 
@@ -305,6 +336,8 @@ def initial_reports(folder, plan):
 
 def t3_recheck_prepare(args):
     folder = args.run_dir.resolve()
+    if (folder / ".audit-pending").exists():
+        raise ValueError("Unfinished audit")
     plan, data = verify(folder)
     if plan.get("backend") != "t3":
         raise ValueError("T3 실행 필요")
@@ -361,9 +394,34 @@ def append_record(path, record):
 
 
 def acquire_lock(lock, timeout=2.0, stale_after=60.0):
+    # Keep a stable inode for the OS lock. The adjacent JSON is for legacy hosts.
+    lock.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    stream = lock.with_suffix(".gate").open("a+b")
+    deadline = time.monotonic() + timeout
+    try:
+        while True:
+            try:
+                stream.seek(0)
+                if os.name == "nt":
+                    import msvcrt
+                    msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError as exc:
+                if time.monotonic() >= deadline:
+                    raise TimeoutError(str(lock)) from exc
+                time.sleep(0.05)
+        return stream, claim_metadata(lock, deadline, stale_after)
+    except BaseException:
+        stream.close()
+        raise
+
+
+def claim_metadata(lock, deadline, stale_after):
     lock.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     token = uuid.uuid4().hex
-    deadline = time.monotonic() + timeout
     while True:
         try:
             with lock.open("x", encoding="utf8") as stream:
@@ -394,7 +452,13 @@ def acquire_lock(lock, timeout=2.0, stale_after=60.0):
             time.sleep(0.05)
 
 
-def release_lock(lock, token):
+def release_lock(lock, owner):
+    stream, token = owner
+    with stream:
+        release_metadata(lock, token)
+
+
+def release_metadata(lock, token):
     try:
         info = json.loads(lock.read_text(encoding="utf8"))
         if info.get("token") != token:
@@ -427,7 +491,18 @@ def reserve_thread(host, child, folder):
     append_record(ledger, dict(child_thread_id=child, host_thread_id=host, run_dir=str(folder)))
 
 
-def record_locked(folder, second, index, record):
+def discard(seat):
+    # A sealed seat never reads its packet copy again.
+    if seat.get("packet_file"):
+        box = Path(seat["packet_file"]).parent
+        try:
+            Path(seat["packet_file"]).unlink(missing_ok=True)
+            box.rmdir()
+        except OSError:
+            pass
+
+
+def record_locked(folder, second, index, record, pending):
     plan = current_plan(folder, second)
     seats = {s["index"]: s for s in plan["seats"]}
     if index not in seats or not isinstance(record, dict):
@@ -453,14 +528,31 @@ def record_locked(folder, second, index, record):
     def seal_failed(reason):
         seal(path, dict(record, session=record["child_thread_id"], input_hash=plan["sha256"],
                         nonce=nonce, error=reason, **{"pass": False}))
+        discard(seats[index])
+
+    def finish(failed=False, error=False):
+        completion = complete(folder, plan, second, current_failed=failed)
+        if completion:
+            pending.append(completion)
+            if not error:
+                return verdict_code(plan, second, completion[1]["passed"])
+        return 0
 
     status = record.get("status")
     if status in ("failed", "cancelled"):
         seal_failed(f"위임 {status}")
-        return complete(folder, plan, second, current_failed=True)
+        return finish(True)
     try:
         if status not in ("completed", "success") or record.get("isolation") not in ("worktree", "shared"):
             raise ValueError("위임 실패 또는 격리 정보 누락")
+        packet_file = seats[index].get("packet_file")
+        if packet_file:
+            try:
+                unchanged = digest(Path(packet_file).read_bytes()) == plan["sha256"]
+            except OSError:
+                unchanged = False
+            if not unchanged:
+                raise ValueError("검토본 파일 누락 또는 변경")
         for field in ("model", "options"):
             observed = record.get("observed_" + field)
             expected = json.dumps(target[field], sort_keys=True)
@@ -475,11 +567,12 @@ def record_locked(folder, second, index, record):
         passed = providers.validate_review_text(record.get("text"), plan["sha256"], nonce=nonce)
     except ValueError as exc:
         seal_failed(str(exc))
-        complete(folder, plan, second, current_failed=True)
+        finish(True, error=True)
         raise
     seal(path, dict(record, session=record["child_thread_id"], input_hash=plan["sha256"],
                     nonce=nonce, **{"pass": passed}))
-    return complete(folder, plan, second)
+    discard(seats[index])
+    return finish()
 
 
 def t3_record(args):
@@ -488,29 +581,127 @@ def t3_record(args):
         raise ValueError("유효한 T3 실행 폴더가 아닙니다.")
     second = args.command == "t3-recheck-record"
     attempt = dict(seat=args.seat, round=2 if second else 1, utc=datetime.now(timezone.utc).isoformat())
+    pending = []
     try:
-        attempt["input"] = stdin_json()
-        # Serialize ledger reservation and round completion across host processes.
-        lock = settings.home() / "t3-threads.lock"
-        token = acquire_lock(lock)
-        try:
-            attempt["exit"] = record_locked(folder, second, args.seat, attempt["input"])
-        finally:
-            release_lock(lock, token)
-        return attempt["exit"]
-    except BaseException as exc:
+        record = stdin_json()
+    except (ValueError, OSError) as exc:
+        record = None
         attempt["error"] = str(exc)
-        raise
-    finally:
+    lock = settings.home() / "t3-threads.lock"
+    token = acquire_lock(lock)
+    marker = folder / ".audit-pending"
+    try:
+        # An interrupted write must not silently disappear from a later verdict.
+        marker.touch(exist_ok=False)
         try:
+            if "error" in attempt:
+                raise ValueError(attempt["error"])
+            attempt["input"] = record
+            attempt["exit"] = record_locked(folder, second, args.seat, record, pending)
+        except BaseException as exc:
+            attempt["error"] = str(exc)
+            raise
+        finally:
             append_record(folder / "attempts.jsonl", attempt)
-        except OSError:
-            pass
+            marker.unlink()
+            for path, result in pending:
+                seal(path, result)
+        print({0: "PASS", 1: "BLOCKED", 3: "RECHECK_REQUIRED"}[attempt["exit"]] if pending else "RECORDED")
+        return attempt["exit"]
+    finally:
+        release_lock(lock, token)
+
+
+def run_status(folder):
+    if (folder / "start.json").is_file():
+        checked(folder / "start.json")
+        if not (folder / "verification.json").exists():
+            return dict(state="INCOMPLETE", next="Check for a running command before starting a new verify-run")
+        result = checked(folder / "verification.json")
+        check_files(folder, result["hashes"])
+        return dict(state="VERIFICATION_" + result["status"].upper(),
+                    changed=result["changed"], next="Inspect verification.json and logs")
+    plan, data = verify(folder)
+    t3 = plan.get("backend") == "t3"
+    info = dict(level=plan["level"], sha256=plan["sha256"], backend="t3" if t3 else "cli")
+    restart = dict(info, state="INCOMPLETE", next="Start a fresh review. Preserve existing records")
+    first = folder / "round1.json"
+    if t3 and (folder / ".audit-pending").exists():
+        return restart
+    if t3:
+        second = (folder / "round2-plan.json").exists()
+        if not second and (folder / "round2").exists():
+            return restart
+        active = current_plan(folder, second)
+        base = folder / "round2" if second else folder
+        path = base / "result.json" if second else first
+        missing = []
+        reports = []
+        for seat in active["seats"]:
+            report = report_path(base, seat["index"])
+            if report.exists() or report.with_suffix(".sha256").exists():
+                item = checked(report)
+                if item["nonce"] != seat["nonce"] or item["input_hash"] != active["sha256"]:
+                    raise ValueError("Seat mismatch")
+                reports.append(item)
+            else:
+                if seat.get("packet_file") and runtime.checksum(Path(seat["packet_file"])) != active["sha256"]:
+                    raise ValueError("Packet changed")
+                missing.append(seat["index"])
+        validate_sessions(reports)
+        if not path.exists() and not path.with_suffix(".sha256").exists():
+            if not missing:
+                return restart
+            return dict(info, state="PENDING", missing_seats=missing,
+                        next="t3-recheck-record" if second else "t3-record")
+        result = checked(path)
+        check_files(base, result["hashes"])
+        if (missing or result["sha256"] != active["sha256"]
+                or result["passed"] != all(r["pass"] for r in reports)):
+            raise ValueError("Round mismatch")
+    else:
+        if not first.exists():
+            if plan.get("prepared_only"):
+                return dict(info, state="PREPARED", next="Use run with the same inputs for a new review")
+            return restart
+        result = json.loads(first.read_bytes())
+        check_files(folder, result["hashes"])
+        reports = [json.loads(report_path(folder, i).read_bytes()) for i in range(len(plan["members"]))]
+        validate_sessions(reports)
+        if (any(r["input_hash"] != digest(data) for r in reports)
+                or result["passed"] != all(r["pass"] for r in reports)):
+            raise ValueError("Round mismatch")
+        second = (folder / "round2").exists()
+        if second:
+            final = folder / "round2"
+            if not result["passed"] or plan["level"] != "strict":
+                raise ValueError("Unexpected second round")
+            result = json.loads((final / "result.json").read_bytes())
+            validate_sessions(reports + result["reports"])
+            packet_hash = runtime.checksum(final / "packet.txt")
+            if (result["original"] != plan["sha256"] or len(result["reports"]) != 2
+                    or any(r["input_hash"] != packet_hash for r in result["reports"])
+                    or result["passed"] != all(r["pass"] for r in result["reports"])):
+                raise ValueError("Recheck mismatch")
+    if not result["passed"]:
+        return dict(info, state="BLOCKED", next="Fix findings and start a fresh review")
+    if plan["level"] == "strict" and not second:
+        return dict(info, state="RECHECK_REQUIRED", next="t3-recheck-prepare" if t3 else "recheck")
+    return dict(info, state="PASS", next=None)
 
 
 def main():
     parser = argparse.ArgumentParser()
     subs = parser.add_subparsers(dest="command", required=True)
+    subs.add_parser("triage").add_argument("--diff", type=Path, required=True)
+    sub = subs.add_parser("verify-run")
+    sub.add_argument("--cwd", type=Path, default=Path.cwd())
+    sub.add_argument("--out", type=Path)
+    sub.add_argument("--diff", type=Path)
+    sub.add_argument("--timeout", type=int, default=480)
+    sub.add_argument("argv", nargs=argparse.REMAINDER)
+    for name in ("status", "resume"):
+        subs.add_parser(name).add_argument("--run-dir", type=Path, required=True)
     for command in ("detect","self-test","list-presets"):
         subs.add_parser(command)
     for command in ("t3-record", "t3-recheck-record"):
@@ -528,11 +719,21 @@ def main():
             if command == "t3-prepare":
                 sub.add_argument("--targets-stdin", action="store_true")
             sub.add_argument("--stage",required=True,choices=["reverse-spec","build-verify","evolve-maintain"])
+            sub.add_argument("--diff", type=Path)
             sub.add_argument("--packet",required=True,type=Path)
             sub.add_argument("--level",choices=list(LEVELS))
             sub.add_argument("--out",type=Path)
     args = parser.parse_args()
     guard()
+    if args.command == "triage":
+        print(json.dumps(runtime.triage(args.diff)))
+        return 0
+    if args.command == "verify-run":
+        guard(args.cwd)
+        return runtime.verify_run(args, args.out or settings.home() / "verification", seal)
+    if args.command in ("status", "resume"):
+        print(json.dumps(run_status(args.run_dir.resolve(strict=True))))
+        return 0
     if args.command == "t3-prepare":
         return t3_prepare(args)
     if args.command == "t3-recheck-prepare":

@@ -1,0 +1,1071 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_version": "1.2.0",
+  "language": "ko",
+  "skills": [
+    "dev-council",
+    "reverse-spec",
+    "build-verify",
+    "evolve-maintain",
+    "independent-review",
+    "project-memory",
+    "self-improvement"
+  ],
+  "categories": [
+    "positive",
+    "negative",
+    "boundary"
+  ],
+  "cases": [
+    {
+      "case_id": "TC-001",
+      "skill": "dev-council",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["dev-council"],
+      "confusable_with": null,
+      "prompt": "/dev-council로 신규 발주 정산 배치 프로그램을 명세 정리부터 구현, 3인 Strict 검토까지 총괄해줘.",
+      "rationale": "사용자가 /dev-council을 명시 호출하며 엔드투엔드 개발과 3인 Strict 검토 총괄을 요청함."
+    },
+    {
+      "case_id": "TC-002",
+      "skill": "dev-council",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["dev-council"],
+      "confusable_with": null,
+      "prompt": "$dev-council 기본 모델 설정을 다중 모델로 다시 잡고 싶어. 활성 공급자 목록부터 단계별로 보여줘.",
+      "rationale": "사용자가 $dev-council을 명시 호출하며 4단계 다중 모델 설정 재구성을 요청함."
+    },
+    {
+      "case_id": "TC-003",
+      "skill": "dev-council",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["dev-council"],
+      "confusable_with": null,
+      "prompt": "My Dev Skills로 이번 인증 모듈 개편 변경본을 Strict 2차 교차 검토까지 돌리고 최종 판정서 만들어줘.",
+      "rationale": "My Dev Skills를 명시해 다중 세션 Strict 1·2차 교차 검토를 요청함."
+    },
+    {
+      "case_id": "TC-004",
+      "skill": "dev-council",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["dev-council"],
+      "confusable_with": null,
+      "prompt": "/dev-council 사용량 한도가 거의 다 돼서 현재까지 진행한 총괄 작업을 다른 모델 세션으로 안전하게 인계하고 싶어.",
+      "rationale": "명시적 /dev-council 호출로 한도 소진에 따른 총괄 인계를 요청함."
+    },
+    {
+      "case_id": "TC-005",
+      "skill": "dev-council",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["dev-council"],
+      "confusable_with": null,
+      "prompt": "$dev-council 이번 배포 전 결제 정산 로직 수정안을 설계·구현·독립 검토 순서로 끝까지 진행해줘.",
+      "rationale": "명시적 $dev-council 호출로 다단계 워커 연결 개발을 요청함."
+    },
+    {
+      "case_id": "TC-006",
+      "skill": "dev-council",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": [],
+      "confusable_with": null,
+      "prompt": "파이썬에서 dataclasses와 NamedTuple의 메모리 차이를 간단한 코드 예제로 설명해줘.",
+      "rationale": "일반 개념 질문이며 dev-council 명시 호출이 없음."
+    },
+    {
+      "case_id": "TC-007",
+      "skill": "dev-council",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["build-verify"],
+      "confusable_with": "build-verify",
+      "prompt": "주문 취소 API에 중복 요청 방지 멱등키를 구현하고 단위 테스트까지 통과시켜줘.",
+      "rationale": "dev-council 명시 호출이 없는 일반 구현 요청이므로 build-verify 대상이며 자동 총괄을 띄우면 안 됨."
+    },
+    {
+      "case_id": "TC-008",
+      "skill": "dev-council",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["independent-review"],
+      "confusable_with": "independent-review",
+      "prompt": "지금 올린 auth_patch.diff를 파일 수정 없이 읽기 전용으로 검토해서 보안 취약점만 표로 정리해줘.",
+      "rationale": "명시 호출이 없는 단일 읽기 전용 검토 요청으로 independent-review 대상임."
+    },
+    {
+      "case_id": "TC-009",
+      "skill": "dev-council",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["reverse-spec"],
+      "confusable_with": "reverse-spec",
+      "prompt": "새로 만들 설비 점검 앱의 요구사항이 아직 애매한데 핵심 결정부터 질문해서 명세서 초안을 잡아줘.",
+      "rationale": "명시 호출이 없는 요구 구체화 요청으로 reverse-spec 단독 워커 대상임."
+    },
+    {
+      "case_id": "TC-010",
+      "skill": "dev-council",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["evolve-maintain"],
+      "confusable_with": "evolve-maintain",
+      "prompt": "기존 SQLite 테이블에 컬럼을 추가하려고 하는데 구버전 DB 호환성과 전후 회귀 영향부터 분석해줘.",
+      "rationale": "명시 호출이 없는 레거시 변경 영향 분석 요청으로 evolve-maintain 단독 워커 대상임."
+    },
+    {
+      "case_id": "TC-011",
+      "skill": "dev-council",
+      "category": "boundary",
+      "expected_trigger": true,
+      "expected_skills": ["dev-council"],
+      "confusable_with": "independent-review",
+      "prompt": "dev-council 설정을 저장하지 말고 이번 한 번만 단일 모델 Light 검토로 이 변경안을 확인해줘.",
+      "rationale": "일회성 단일 모델 Light라도 dev-council 명시 호출과 일회성 설정·검토 실행 요청이므로 정탐."
+    },
+    {
+      "case_id": "TC-012",
+      "skill": "dev-council",
+      "category": "boundary",
+      "expected_trigger": true,
+      "expected_skills": ["dev-council"],
+      "confusable_with": "independent-review",
+      "prompt": "My Dev Skills 다중 모델 설정에서 서브 모델 한 명만 교체해서 이번 리팩터링 PR을 다시 검토하고 싶어.",
+      "rationale": "My Dev Skills를 명시해 모델 설정 교체와 다중 세션 검토를 요청하므로 dev-council 대상."
+    },
+    {
+      "case_id": "TC-013",
+      "skill": "dev-council",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": ["build-verify"],
+      "confusable_with": "build-verify",
+      "prompt": "DEV-COUNCIL-WORKER 배정 작업입니다. tools/parser.py의 CSV 인코딩 버그만 수정하고 단위 테스트 결과를 보고하세요.",
+      "rationale": "DEV-COUNCIL-WORKER 표지가 있어 재귀 위임 차단 규칙에 따라 총괄(dev-council)을 중단하고 배정 구현만 수행해야 함."
+    },
+    {
+      "case_id": "TC-014",
+      "skill": "dev-council",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": ["independent-review"],
+      "confusable_with": "independent-review",
+      "prompt": "skills/dev-council/SKILL.md 파일에 오타나 깨진 상대 링크가 없는지 수정하지 말고 읽기 전용으로만 확인해줘.",
+      "rationale": "dev-council은 실행 호출이 아니라 검토 대상 파일 경로로만 언급되었으므로 independent-review 대상."
+    },
+    {
+      "case_id": "TC-015",
+      "skill": "dev-council",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": [],
+      "confusable_with": null,
+      "prompt": "모델 세 개를 써서 교차 검토하면 어떤 장단점이 있는지, dev-council의 Strict 방식이 개념적으로 어떻게 동작하는지 설명해줘.",
+      "rationale": "dev-council 단어가 포함됐지만 실행 요청이 아닌 순수 개념 질의이므로 호출 금지."
+    },
+    {
+      "case_id": "TC-016",
+      "skill": "reverse-spec",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["reverse-spec"],
+      "confusable_with": null,
+      "prompt": "사내 비품 대여 웹 서비스를 새로 만들려고 하는데 아직 정책이 덜 정해졌어. 되돌리기 어려운 결정부터 질문해서 명세 초안을 잡아줘.",
+      "rationale": "모호한 신규 서비스 요구를 인터뷰로 좁혀 명세 초안을 만드는 전형적인 reverse-spec 의도."
+    },
+    {
+      "case_id": "TC-017",
+      "skill": "reverse-spec",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["reverse-spec"],
+      "confusable_with": null,
+      "prompt": "알림 발송 방식을 이메일·슬랙·웹훅 중 어떻게 설계할지 애매한데, 선택지 장단점과 추천안을 정리하면서 요구사항을 구체화해줘.",
+      "rationale": "구현 전 설계 대안 비교·추천안 제시와 요구 구체화 요청으로 reverse-spec 정탐."
+    },
+    {
+      "case_id": "TC-018",
+      "skill": "reverse-spec",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["reverse-spec"],
+      "confusable_with": null,
+      "prompt": "다음 스프린트에 들어갈 월간 정산 리포트 신규 기능의 입력·예외·검수 기준을 REQ-ID와 VER-ID 추적표로 초안 작성해줘.",
+      "rationale": "신규 기능의 요구-검수 추적표 기반 명세 초안 작성 요청."
+    },
+    {
+      "case_id": "TC-019",
+      "skill": "reverse-spec",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["reverse-spec"],
+      "confusable_with": null,
+      "prompt": "기존 로그인에 2단계 인증을 붙이는 변경 제안서를 쓰고 싶어. 구현 전에 확정할 사항과 AI 가정을 분리해서 정리해줘.",
+      "rationale": "구현 전 변경 제안서(CHANGE-NNN) 작성 및 결정/가정 분리 요청."
+    },
+    {
+      "case_id": "TC-020",
+      "skill": "reverse-spec",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["reverse-spec"],
+      "confusable_with": null,
+      "prompt": "카메라 검사 결과를 현장 대시보드로 보내는 새 파이프라인 기획이 막연한 상태야. MVP와 후속 범위를 나눌 수 있게 인터뷰부터 진행해줘.",
+      "rationale": "과도하거나 막연한 신규 기획을 인터뷰로 MVP/Non-Goals로 나누는 reverse-spec 정탐."
+    },
+    {
+      "case_id": "TC-021",
+      "skill": "reverse-spec",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": [],
+      "confusable_with": null,
+      "prompt": "README.md 12번째 줄의 오탈자 recieve를 receive로 바로 고쳐줘.",
+      "rationale": "단순 철자 오타 수정은 reverse-spec의 Do NOT 조건에 해당함."
+    },
+    {
+      "case_id": "TC-022",
+      "skill": "reverse-spec",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["build-verify"],
+      "confusable_with": "build-verify",
+      "prompt": "이미 확정된 SPEC.md의 REQ-04대로 할인율 계산 함수를 구현하고 실패 테스트 먼저 작성해서 통과시켜줘.",
+      "rationale": "이미 합의된 명세의 TDD 구현 요청이므로 build-verify 대상."
+    },
+    {
+      "case_id": "TC-023",
+      "skill": "reverse-spec",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["independent-review"],
+      "confusable_with": "independent-review",
+      "prompt": "방금 작성한 payment_service.py diff에 보안 취약점이나 경계값 버그가 없는지 파일은 건드리지 말고 검토만 해줘.",
+      "rationale": "코드 diff의 읽기 전용 검토 요청으로 independent-review 대상."
+    },
+    {
+      "case_id": "TC-024",
+      "skill": "reverse-spec",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["project-memory"],
+      "confusable_with": "project-memory",
+      "prompt": "지금 진행하던 작업이 토큰 한도에 가까워져서 현재 파일 지문과 남은 테스트를 인계 문서로 저장해줘.",
+      "rationale": "세션 중단 전 체크포인트 및 인계 문서 작성 요청으로 project-memory 대상."
+    },
+    {
+      "case_id": "TC-025",
+      "skill": "reverse-spec",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": [],
+      "confusable_with": null,
+      "prompt": "git rebase와 git merge의 커밋 히스토리 차이를 초보자 눈높이로 간단히 알려줘.",
+      "rationale": "요구 명세 작성이 아닌 일반 Git 개념 질문."
+    },
+    {
+      "case_id": "TC-026",
+      "skill": "reverse-spec",
+      "category": "boundary",
+      "expected_trigger": true,
+      "expected_skills": ["reverse-spec"],
+      "confusable_with": "independent-review",
+      "prompt": "파일은 수정하지 말고 읽기 전용으로, 기존 CLI에 --dry-run 옵션을 넣기 전에 결정해야 할 스키마·종료코드 쟁점과 변경 명세 초안만 채팅으로 정리해줘.",
+      "rationale": "읽기 전용 제약이 있으나 본질이 구현 전 쟁점 정리와 변경 명세 초안 작성이므로 reverse-spec 정탐."
+    },
+    {
+      "case_id": "TC-027",
+      "skill": "reverse-spec",
+      "category": "boundary",
+      "expected_trigger": true,
+      "expected_skills": ["reverse-spec"],
+      "confusable_with": "evolve-maintain",
+      "prompt": "기존 재고 API를 v2로 바꿀지 고민 중인데, 구현 전에 호환성 정책과 필수 응답 필드 결정을 질문으로 좁혀서 변경 제안서부터 만들고 싶어.",
+      "rationale": "기존 API 변경이지만 아직 요구·정책이 미확정 상태의 사전 인터뷰 및 변경 제안서 작성이므로 reverse-spec 대상."
+    },
+    {
+      "case_id": "TC-028",
+      "skill": "reverse-spec",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": ["independent-review"],
+      "confusable_with": "independent-review",
+      "prompt": "이미 완성된 docs/SPEC.md 초안에 누락된 예외 조건이나 모순이 있는지 수정 없이 검토해서 PASS/BLOCK 판정만 내려줘.",
+      "rationale": "명세를 새로 쓰는 것이 아니라 완성된 명세 후보의 읽기 전용 판정이므로 independent-review 대상."
+    },
+    {
+      "case_id": "TC-029",
+      "skill": "reverse-spec",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": ["evolve-maintain"],
+      "confusable_with": "evolve-maintain",
+      "prompt": "기존 export_csv.py의 컬럼 순서를 바꿨을 때 하위 스크립트가 깨지지 않는지 기준선 테스트를 돌려 전후 회귀를 비교해줘.",
+      "rationale": "요구 인터뷰가 아니라 기존 소비자의 회귀 비교 및 호환성 보호 작업이므로 evolve-maintain 대상."
+    },
+    {
+      "case_id": "TC-030",
+      "skill": "reverse-spec",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": ["build-verify"],
+      "confusable_with": "build-verify",
+      "prompt": "config.py의 기본 타임아웃 상수를 30에서 60으로 바꾸는 건 이미 팀과 합의됐어. 코드 수정하고 기존 테스트 돌려줘.",
+      "rationale": "이미 합의된 명확한 소규모 구현 및 테스트 실행 요청이므로 build-verify 대상."
+    },
+    {
+      "case_id": "TC-031",
+      "skill": "build-verify",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["build-verify"],
+      "confusable_with": null,
+      "prompt": "확정된 REQ-07 명세에 따라 비밀번호 만료 알림 배치 함수를 구현하고 실패하는 단위 테스트부터 만들어 통과시켜줘.",
+      "rationale": "합의된 요구사항을 실패 테스트 우선(TDD)으로 구현·검증하는 build-verify 정탐."
+    },
+    {
+      "case_id": "TC-032",
+      "skill": "build-verify",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["build-verify"],
+      "confusable_with": null,
+      "prompt": "verdict.py에서 점수가 임계값과 정확히 같을 때 NG로 판정되는 버그를 재현 테스트로 먼저 확인하고 원인을 고쳐줘.",
+      "rationale": "경계값 결함을 재현 테스트 후 수정·검증하는 build-verify 정탐."
+    },
+    {
+      "case_id": "TC-033",
+      "skill": "build-verify",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["build-verify"],
+      "confusable_with": null,
+      "prompt": "이미지 리사이징 워커가 가끔 ZeroDivisionError로 죽는데, 로그와 호출 경로를 추적해 근본 원인을 수정하고 전체 테스트를 실제로 실행해줘.",
+      "rationale": "원인 우선 디버깅 후 실제 명령 실행 검증을 요구하는 build-verify 정탐."
+    },
+    {
+      "case_id": "TC-034",
+      "skill": "build-verify",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["build-verify"],
+      "confusable_with": null,
+      "prompt": "합의된 JSONL 파서 요구사항을 코드로 구현하고 빈 줄·잘못된 UTF-8 경계값 테스트까지 돌려 종료 코드 0을 확인해줘.",
+      "rationale": "확정 요구 구현과 경계 테스트 실제 실행 증거 확인 요청."
+    },
+    {
+      "case_id": "TC-035",
+      "skill": "build-verify",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["build-verify"],
+      "confusable_with": null,
+      "prompt": "빌드 스크립트 실행 시 Windows 경로 구분자 때문에 테스트가 깨지고 있어. 원인 디버깅 후 수정 전후 명령 실행 결과를 보고해줘.",
+      "rationale": "플랫폼 결함 디버깅과 수정 전후 실제 테스트 실행 증거 보고 요청."
+    },
+    {
+      "case_id": "TC-036",
+      "skill": "build-verify",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["reverse-spec"],
+      "confusable_with": "reverse-spec",
+      "prompt": "새로 만들 사내 예약 시스템의 기능을 어떻게 쪼갤지 아직 못 정했어. 핵심 결정부터 인터뷰하면서 명세를 정리해줘.",
+      "rationale": "구현 단계가 아닌 사전 요구사항 구체화 요청(Do NOT use for requirement discovery)."
+    },
+    {
+      "case_id": "TC-037",
+      "skill": "build-verify",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["independent-review"],
+      "confusable_with": "independent-review",
+      "prompt": "지금 올라온 PR diff에서 SQL 인젝션과 엣지 케이스만 찾아줘. 단, 코드는 절대 수정하지 말고 판정 보고서만 작성해줘.",
+      "rationale": "수정 금지 읽기 전용 검토 요청으로 independent-review 대상."
+    },
+    {
+      "case_id": "TC-038",
+      "skill": "build-verify",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["project-memory"],
+      "confusable_with": "project-memory",
+      "prompt": "오늘 여기까지 구현한 상태와 미추적 파일 SHA-256 해시를 정리해서 내일 다른 세션에서 이어받을 수 있게 인계해줘.",
+      "rationale": "세션 인계와 파일 지문 기록 요청으로 project-memory 대상."
+    },
+    {
+      "case_id": "TC-039",
+      "skill": "build-verify",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["self-improvement"],
+      "confusable_with": "self-improvement",
+      "prompt": "같은 프롬프트 실패가 계속 반복되는데, 기준 버전과 개선 후보를 3회씩 통제 비교해서 적용할 가치가 있는지 평가해줘.",
+      "rationale": "코드 결함 수정이 아닌 스킬·프롬프트 반복 실패 통제 A/B 평가 요청."
+    },
+    {
+      "case_id": "TC-040",
+      "skill": "build-verify",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": [],
+      "confusable_with": null,
+      "prompt": "Python asyncio.gather와 TaskGroup의 예외 처리 동작 차이를 예제로 설명해줘.",
+      "rationale": "코드 수정이나 테스트 실행이 없는 일반 문법 개념 질의."
+    },
+    {
+      "case_id": "TC-041",
+      "skill": "build-verify",
+      "category": "boundary",
+      "expected_trigger": true,
+      "expected_skills": ["build-verify"],
+      "confusable_with": "independent-review",
+      "prompt": "이전 PR 검토에서 지적된 필수 결함 2건(db.py:29 바인딩 누락, verdict.py:12 경계값)을 반영해서 수정하고 회귀 테스트를 새로 돌려 확인해줘.",
+      "rationale": "검토가 끝난 지적 사항을 실제 코드에 수정·반영하고 테스트로 재검증하는 단계이므로 build-verify 정탐."
+    },
+    {
+      "case_id": "TC-042",
+      "skill": "build-verify",
+      "category": "boundary",
+      "expected_trigger": true,
+      "expected_skills": ["build-verify"],
+      "confusable_with": "reverse-spec",
+      "prompt": "새로 추가할 캐시 키 정규화 모듈을 다단계 작업 계획표부터 짧게 세운 뒤 테스트 우선으로 구현하고 통합 테스트로 검증해줘.",
+      "rationale": "요구가 이미 정해진 다단계 구현에서 plan-template을 세우고 TDD로 구현·검증하는 build-verify 정탐."
+    },
+    {
+      "case_id": "TC-043",
+      "skill": "build-verify",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": ["evolve-maintain"],
+      "confusable_with": "evolve-maintain",
+      "prompt": "구버전 SQLite DB를 새 스키마로 이관할 때 기존 보고서 모듈 영향 범위를 조사하고 격리 사본에서 마이그레이션 재시도와 롤백까지 검증해줘.",
+      "rationale": "레거시 영향 분석과 스키마 마이그레이션·롤백 검증이 핵심이므로 evolve-maintain 대상."
+    },
+    {
+      "case_id": "TC-044",
+      "skill": "build-verify",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": ["independent-review"],
+      "confusable_with": "independent-review",
+      "prompt": "이 에러가 왜 나는지 코드는 아직 고치지 말고, 제출한 patch.diff에 숨은 결함만 심각도별로 짚어서 PASS/BLOCK을 알려줘.",
+      "rationale": "수정 없이 diff 결함 탐색과 판정만 요구하므로 independent-review 대상."
+    },
+    {
+      "case_id": "TC-045",
+      "skill": "build-verify",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": ["reverse-spec"],
+      "confusable_with": "reverse-spec",
+      "prompt": "결제 실패 재시도 정책을 지수 백오프로 할지 고정 간격으로 할지, 최대 횟수는 몇 번이 좋을지부터 논의해서 명세를 확정하고 싶어.",
+      "rationale": "미합의 설계 결정을 인터뷰로 확정하는 단계이므로 reverse-spec 대상."
+    },
+    {
+      "case_id": "TC-046",
+      "skill": "evolve-maintain",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["evolve-maintain"],
+      "confusable_with": null,
+      "prompt": "기존 사용자 테이블의 phone 컬럼을 국가코드 분리 구조로 마이그레이션하려고 해. 호출자 영향 범위와 구버전 데이터 호환·롤백 계획부터 세워줘.",
+      "rationale": "DB 스키마 마이그레이션, 호출자 영향, 구버전 호환성 및 롤백 계획 수립은 evolve-maintain 핵심 정탐."
+    },
+    {
+      "case_id": "TC-047",
+      "skill": "evolve-maintain",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["evolve-maintain"],
+      "confusable_with": null,
+      "prompt": "레거시 주문 조회 API 응답 형식을 v2로 확장하면서 기존 클라이언트가 깨지지 않는지 변경 전후 기준선 회귀 비교를 수행해줘.",
+      "rationale": "기존 API 호환성 유지와 변경 전후 기준선 회귀 비교 요청."
+    },
+    {
+      "case_id": "TC-048",
+      "skill": "evolve-maintain",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["evolve-maintain"],
+      "confusable_with": null,
+      "prompt": "오래된 설정 파일 legacy.ini를 JSON으로 이식할 때 중간 실패 후 재실행 멱등성과 원복 절차를 격리 사본에서 검증해줘.",
+      "rationale": "레거시 설정 이식의 멱등성·실패 롤백 격리 검증 요청."
+    },
+    {
+      "case_id": "TC-049",
+      "skill": "evolve-maintain",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["evolve-maintain"],
+      "confusable_with": null,
+      "prompt": "현재 운영 중인 배치 집계 모듈에 필터 옵션을 추가하려는데, 관련 소비자와 직렬화 영향을 파악하고 새 실패와 기존 실패를 분리해서 비교해줘.",
+      "rationale": "기존 기능 진화 시 소비자·직렬화 영향 분석 및 새 실패/기존 실패 분리 보고 요청."
+    },
+    {
+      "case_id": "TC-050",
+      "skill": "evolve-maintain",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["evolve-maintain"],
+      "confusable_with": null,
+      "prompt": "과거 Python 3.8용으로 짠 보고서 생성기를 3.11 환경으로 이식해야 해. 특성화 테스트로 기준선을 먼저 고정하고 구조 결정은 ADR로 남겨줘.",
+      "rationale": "레거시 이식, 특성화 테스트 기준선 고정, ADR 기록은 evolve-maintain 정탐."
+    },
+    {
+      "case_id": "TC-051",
+      "skill": "evolve-maintain",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["reverse-spec"],
+      "confusable_with": "reverse-spec",
+      "prompt": "아무 코드도 없는 빈 저장소에서 신규 독서 기록 CLI 앱을 기획하려고 해. 요구사항 인터뷰부터 시작해줘.",
+      "rationale": "신규 그린필드 명세 작성은 evolve-maintain의 Do NOT 조건(reverse-spec 대상)."
+    },
+    {
+      "case_id": "TC-052",
+      "skill": "evolve-maintain",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["independent-review"],
+      "confusable_with": "independent-review",
+      "prompt": "작성 완료된 migration.diff를 수정 없이 읽기 전용으로 검토해서 데이터 손실 위험이 있으면 BLOCK 판정해줘.",
+      "rationale": "읽기 전용 코드 검토는 evolve-maintain의 Do NOT 조건(independent-review 대상)."
+    },
+    {
+      "case_id": "TC-053",
+      "skill": "evolve-maintain",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["project-memory"],
+      "confusable_with": "project-memory",
+      "prompt": "이번 세션에서 한 작업을 중단하고 다음 세션으로 넘겨야 해. 현재 커밋과 변경 파일 지문을 기록해줘.",
+      "rationale": "세션 인계 및 지문 기록은 project-memory 대상."
+    },
+    {
+      "case_id": "TC-054",
+      "skill": "evolve-maintain",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["self-improvement"],
+      "confusable_with": "self-improvement",
+      "prompt": "스킬 description 문구를 바꿨더니 다른 스킬과 트리거가 겹치는지 격리 데이터셋으로 전후 비교 평가해줘.",
+      "rationale": "스킬 트리거 충돌 점검 및 통제 평가 요청으로 self-improvement 대상."
+    },
+    {
+      "case_id": "TC-055",
+      "skill": "evolve-maintain",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": [],
+      "confusable_with": null,
+      "prompt": "PostgreSQL에서 ALTER TABLE ADD COLUMN이 테이블 잠금에 미치는 일반 원리를 설명해줘.",
+      "rationale": "실제 저장소 변경이나 회귀 비교가 없는 일반 DB 이론 질문."
+    },
+    {
+      "case_id": "TC-056",
+      "skill": "evolve-maintain",
+      "category": "boundary",
+      "expected_trigger": true,
+      "expected_skills": ["evolve-maintain"],
+      "confusable_with": "build-verify",
+      "prompt": "기존 export.py에 새 옵션을 하나 덧붙이려는데 구버전 입력 파일도 그대로 읽혀야 해. 변경 전 테스트 기준선을 먼저 잡고 전후 회귀를 대조해줘.",
+      "rationale": "구버전 하위 호환성 유지와 변경 전후 기준선 회귀 대조가 핵심이므로 evolve-maintain 정탐."
+    },
+    {
+      "case_id": "TC-057",
+      "skill": "evolve-maintain",
+      "category": "boundary",
+      "expected_trigger": true,
+      "expected_skills": ["evolve-maintain"],
+      "confusable_with": "reverse-spec",
+      "prompt": "레거시 모듈 문서와 실제 코드 동작이 서로 달라서 손대기 무서워. 양쪽 차이를 기록하고 기존 호출자 영향과 보호할 기준 동작부터 확인해줘.",
+      "rationale": "기존 문서-실제 동작 충돌 근거 기록과 호출자 영향·기준 동작 보호는 evolve-maintain 워크플로 정탐."
+    },
+    {
+      "case_id": "TC-058",
+      "skill": "evolve-maintain",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": ["build-verify"],
+      "confusable_with": "build-verify",
+      "prompt": "방금 새로 만든 독립 유틸 함수 slugify()에서 공백 두 개가 하이픈 두 개로 나오는 단순 버그만 TDD로 고쳐줘.",
+      "rationale": "레거시 소비자 영향이나 호환성 이관이 없는 신규 유틸 단일 결함 수정이므로 build-verify 대상."
+    },
+    {
+      "case_id": "TC-059",
+      "skill": "evolve-maintain",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": ["independent-review"],
+      "confusable_with": "independent-review",
+      "prompt": "이미 작성된 스키마 변경 PR diff를 파일 수정 없이 검토해서 롤백 누락 지적 사항만 표로 정리해줘.",
+      "rationale": "주제가 스키마 변경이지만 작업 성격이 파일 수정 없는 읽기 전용 diff 검토이므로 independent-review 대상."
+    },
+    {
+      "case_id": "TC-060",
+      "skill": "evolve-maintain",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": ["reverse-spec"],
+      "confusable_with": "reverse-spec",
+      "prompt": "기존 서비스와 완전히 별개로 새로운 사내 설문 웹앱의 MVP 기능 목록과 데이터 모델을 처음부터 설계하고 싶어.",
+      "rationale": "기존 시스템과 무관한 신규 서비스 설계이므로 reverse-spec 대상."
+    },
+    {
+      "case_id": "TC-061",
+      "skill": "independent-review",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["independent-review"],
+      "confusable_with": null,
+      "prompt": "첨부한 checkout.diff를 파일 수정 없이 읽기 전용으로 검토해서 보안·경계값 결함을 심각도별로 정리하고 PASS/BLOCK 판정해줘.",
+      "rationale": "읽기 전용 diff 결함 탐색, 심각도 표, PASS/BLOCK 판정은 independent-review 정탐."
+    },
+    {
+      "case_id": "TC-062",
+      "skill": "independent-review",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["independent-review"],
+      "confusable_with": null,
+      "prompt": "작성한 docs/SPEC.md 초안에 요구 누락이나 예외 처리 허점이 없는지 코드와 대조해 읽기 전용 독립 검토 보고서를 써줘.",
+      "rationale": "명세 후보의 읽기 전용 독립 검토 보고서 작성 요청."
+    },
+    {
+      "case_id": "TC-063",
+      "skill": "independent-review",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["independent-review"],
+      "confusable_with": null,
+      "prompt": "이번 파일 업로드 API 변경본에 경로 순회나 인증 우회 취약점이 없는지 수정하지 말고 감사해줘.",
+      "rationale": "수정 없이 보안 취약점을 감사하는 independent-review 정탐."
+    },
+    {
+      "case_id": "TC-064",
+      "skill": "independent-review",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["independent-review"],
+      "confusable_with": null,
+      "prompt": "review_packet.txt의 SHA-256 지문을 확인하고 필수·권장·참고 지적 5요소 표와 최종 판정을 작성해줘.",
+      "rationale": "검토본 SHA-256 확인과 5요소 심각도 표·최종 판정 요청."
+    },
+    {
+      "case_id": "TC-065",
+      "skill": "independent-review",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["independent-review"],
+      "confusable_with": null,
+      "prompt": "방금 구현한 환율 반올림 로직에 반례가 없는지 파일은 건드리지 말고 정적 검토한 뒤 필요한 시험 목록만 제시해줘.",
+      "rationale": "파일 수정 없는 반례 탐색·정적 검토 및 필요 시험 제시 요청."
+    },
+    {
+      "case_id": "TC-066",
+      "skill": "independent-review",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["build-verify"],
+      "confusable_with": "build-verify",
+      "prompt": "auth.py에서 발견된 토큰 만료 버그를 직접 코드 수정하고 단위 테스트 통과까지 확인해줘.",
+      "rationale": "코드를 직접 편집·수정하는 작업은 independent-review의 Do NOT 조건(build-verify 대상)."
+    },
+    {
+      "case_id": "TC-067",
+      "skill": "independent-review",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["dev-council"],
+      "confusable_with": "dev-council",
+      "prompt": "/dev-council로 이번 핵심 결제 변경본을 3인 다중 모델 Strict 2차 교차 검토까지 총괄 실행해줘.",
+      "rationale": "다중 모델·다중 세션 오케스트레이션은 independent-review의 Do NOT 조건(dev-council 대상)."
+    },
+    {
+      "case_id": "TC-068",
+      "skill": "independent-review",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["reverse-spec"],
+      "confusable_with": "reverse-spec",
+      "prompt": "신규 알림 스케줄러의 요구사항이 불명확해서 질문과 추천안으로 명세 초안을 만들어줘.",
+      "rationale": "신규 요구사항 인터뷰 및 명세 작성 요청으로 reverse-spec 대상."
+    },
+    {
+      "case_id": "TC-069",
+      "skill": "independent-review",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["project-memory"],
+      "confusable_with": "project-memory",
+      "prompt": "세션이 길어져서 현재 커밋 해시와 미추적 파일 지문을 인계 문서로 남겨줘.",
+      "rationale": "세션 인계 문서 작성 요청으로 project-memory 대상."
+    },
+    {
+      "case_id": "TC-070",
+      "skill": "independent-review",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": [],
+      "confusable_with": null,
+      "prompt": "OWASP Top 10 중 SSRF 공격이 무엇인지 개념과 대표 방어 기법을 알려줘.",
+      "rationale": "검토 대상 산출물이 없는 일반 보안 개념 질문."
+    },
+    {
+      "case_id": "TC-071",
+      "skill": "independent-review",
+      "category": "boundary",
+      "expected_trigger": true,
+      "expected_skills": ["independent-review"],
+      "confusable_with": "dev-council",
+      "prompt": "DEV-COUNCIL-WORKER 좌석 1 배정입니다. 전달된 packet.txt를 수정 없이 검토하고 NONCE, SHA256, VERDICT 형식으로 판정하세요.",
+      "rationale": "DEV-COUNCIL-WORKER 단일 좌석의 읽기 전용 검토 임무이므로 independent-review 정탐(총괄 재위임 금지)."
+    },
+    {
+      "case_id": "TC-072",
+      "skill": "independent-review",
+      "category": "boundary",
+      "expected_trigger": true,
+      "expected_skills": ["independent-review"],
+      "confusable_with": "build-verify",
+      "prompt": "테스트가 아직 부족한 상태의 billing.diff를 검토해줘. 근거가 부족하면 추정해서 통과시키지 말고 BLOCK과 필요한 시험 목록을 적어줘.",
+      "rationale": "직접 테스트를 구현하는 것이 아니라 근거 부족 시 BLOCK 판정과 필요 시험을 보고하는 independent-review 정탐."
+    },
+    {
+      "case_id": "TC-073",
+      "skill": "independent-review",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": ["build-verify"],
+      "confusable_with": "build-verify",
+      "prompt": "parser.py를 살펴보고 문제 있는 부분이 있으면 바로 코드를 고쳐서 테스트까지 통과시켜줘.",
+      "rationale": "검토 후 즉시 코드 수정을 요청하므로 읽기 전용 원칙에 어긋나며 build-verify 대상."
+    },
+    {
+      "case_id": "TC-074",
+      "skill": "independent-review",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": ["self-improvement"],
+      "confusable_with": "self-improvement",
+      "prompt": "기존 버전 v1.1.0과 후보 v1.2.0 프롬프트를 같은 조건으로 3회씩 돌려 통과율과 트리거 오탐을 비교 평가해줘.",
+      "rationale": "단일 변경본 정적 검토가 아니라 다회 통제 A/B 평가이므로 self-improvement 대상."
+    },
+    {
+      "case_id": "TC-075",
+      "skill": "independent-review",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": ["dev-council"],
+      "confusable_with": "dev-council",
+      "prompt": "My Dev Skills 다중 세션으로 메인 모델과 서브 모델 두 명을 각각 띄워서 교차 검토하고 결과를 합쳐줘.",
+      "rationale": "My Dev Skills 명시와 다중 세션 교차 검토 조율 요청이므로 dev-council 대상."
+    },
+    {
+      "case_id": "TC-076",
+      "skill": "project-memory",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["project-memory"],
+      "confusable_with": null,
+      "prompt": "오늘 작업을 여기서 멈추고 내일 새 세션에서 이어받으려 해. 현재 커밋, 수정·스테이징·미추적 파일의 SHA-256 지문과 다음 실행 명령을 인계 문서로 남겨줘.",
+      "rationale": "커밋·전체 변경 지문·다음 명령을 담은 세션 인계 문서 작성은 project-memory 정탐."
+    },
+    {
+      "case_id": "TC-077",
+      "skill": "project-memory",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["project-memory"],
+      "confusable_with": null,
+      "prompt": "사용량 한도가 거의 차서 급히 중단해야 해. 지금 결정 사항과 마지막 통과 명령, 재개 위치만 체크포인트로 고정해줘.",
+      "rationale": "한도 임박 시 체크포인트 고정 및 재개 위치 보존은 project-memory 정탐."
+    },
+    {
+      "case_id": "TC-078",
+      "skill": "project-memory",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["project-memory"],
+      "confusable_with": null,
+      "prompt": "이전 세션에서 남긴 handoff-r2.md를 보고 지금 작업 트리 파일 지문이 그대로인지 대조해서 안전하게 재개할 수 있는지 확인해줘.",
+      "rationale": "재개 시 기존 인계 문서와 현재 작업 트리 파일 지문 대조 검증 요청."
+    },
+    {
+      "case_id": "TC-079",
+      "skill": "project-memory",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["project-memory"],
+      "confusable_with": null,
+      "prompt": "작업 도중 세션이 끊겨서 복구해야 해. 기존 실행 장부와 git status를 비교해 달라진 파일과 다시 돌려야 할 시험을 정리해줘.",
+      "rationale": "세션 복구 및 지문 불일치에 따른 재실행 시험 식별 요청."
+    },
+    {
+      "case_id": "TC-080",
+      "skill": "project-memory",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["project-memory"],
+      "confusable_with": null,
+      "prompt": "현재 담당 모델에서 다른 세션으로 소유권을 넘길 거야. 인계 번호를 하나 올리고 비밀 정보 없이 재개 조건만 정리해줘.",
+      "rationale": "소유권 단조 증가(#N+1) 및 비밀 분리 인계 절차 요청."
+    },
+    {
+      "case_id": "TC-081",
+      "skill": "project-memory",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["reverse-spec"],
+      "confusable_with": "reverse-spec",
+      "prompt": "새 프로젝트의 API 명세와 요구-검수 추적표를 인터뷰를 통해 처음부터 작성해줘.",
+      "rationale": "신규 명세 작성은 project-memory의 Do NOT 조건(reverse-spec 대상)."
+    },
+    {
+      "case_id": "TC-082",
+      "skill": "project-memory",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["build-verify"],
+      "confusable_with": "build-verify",
+      "prompt": "orders.py의 할인 중복 적용 버그를 재현 테스트로 확인하고 수정해줘.",
+      "rationale": "결함 디버깅과 수정은 build-verify 대상."
+    },
+    {
+      "case_id": "TC-083",
+      "skill": "project-memory",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["independent-review"],
+      "confusable_with": "independent-review",
+      "prompt": "제출한 release.diff를 수정 없이 검토해서 필수 결함 여부와 PASS/BLOCK을 판정해줘.",
+      "rationale": "코드 diff 검토는 project-memory의 Do NOT 조건(independent-review 대상)."
+    },
+    {
+      "case_id": "TC-084",
+      "skill": "project-memory",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["evolve-maintain"],
+      "confusable_with": "evolve-maintain",
+      "prompt": "기존 CSV 내보내기 형식을 확장하면서 구버전 파일 호환성과 롤백 절차를 검증해줘.",
+      "rationale": "기존 기능 호환성과 회귀 검증은 evolve-maintain 대상."
+    },
+    {
+      "case_id": "TC-085",
+      "skill": "project-memory",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["self-improvement"],
+      "confusable_with": "self-improvement",
+      "prompt": "반복되는 리뷰 실패 패턴을 분석해 기존 스킬과 개선 후보를 격리 평가본에서 비교해줘.",
+      "rationale": "반복 오류 개선안 통제 평가는 self-improvement 대상."
+    },
+    {
+      "case_id": "TC-086",
+      "skill": "project-memory",
+      "category": "boundary",
+      "expected_trigger": true,
+      "expected_skills": ["project-memory"],
+      "confusable_with": "evolve-maintain",
+      "prompt": "방금 다른 팀원이 작업 폴더를 건드린 것 같은데, 어제 인계 문서의 파일 해시와 지금 작업 트리가 일치하는지 감사하고 깨진 의존 시험 목록을 뽑아줘.",
+      "rationale": "재개 시 외부 편집으로 인한 인계 지문 드리프트 감사 및 재검증 계획 수립은 project-memory Large 정탐."
+    },
+    {
+      "case_id": "TC-087",
+      "skill": "project-memory",
+      "category": "boundary",
+      "expected_trigger": true,
+      "expected_skills": ["project-memory"],
+      "confusable_with": "dev-council",
+      "prompt": "큰 작업 중간이라 모델 호출 한도에 걸리기 전에 지금 상태만 15줄 이내로 빠르게 체크포인트 찍고 다음 1개 명령만 적어줘.",
+      "rationale": "dev-council 명시 호출 없이 한도 임박 소형 체크포인트를 요청하므로 project-memory Small 정탐."
+    },
+    {
+      "case_id": "TC-088",
+      "skill": "project-memory",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": ["dev-council"],
+      "confusable_with": "dev-council",
+      "prompt": "/dev-council로 현재 설정된 서브 모델을 교체하고 중단된 3인 검토를 이어서 총괄해줘.",
+      "rationale": "/dev-council 명시 호출로 모델 교체와 다중 검토 총괄 재개를 요청하므로 dev-council 대상."
+    },
+    {
+      "case_id": "TC-089",
+      "skill": "project-memory",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": ["evolve-maintain"],
+      "confusable_with": "evolve-maintain",
+      "prompt": "이번 아키텍처 전환에서 SQLite 대신 DuckDB를 선택한 이유를 팀 영구 기록용 ADR 문서로 정리해줘.",
+      "rationale": "세션 인계가 아니라 시스템 진화 구조 결정(ADR) 문서화이므로 evolve-maintain 대상."
+    },
+    {
+      "case_id": "TC-090",
+      "skill": "project-memory",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": [],
+      "confusable_with": null,
+      "prompt": "CHANGELOG.md의 v1.2.0 요약 문단에서 어색한 문장 두 개만 자연스럽게 다듬어줘.",
+      "rationale": "단순 문서 문장 다듬기로 세션 인계나 체크포인트 의도가 없음."
+    },
+    {
+      "case_id": "TC-091",
+      "skill": "self-improvement",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["self-improvement"],
+      "confusable_with": null,
+      "prompt": "최근 5번의 작업에서 같은 테스트 누락 실수가 반복됐어. 실패 기록에서 근본 원인을 뽑고 절차 개선 후보를 격리 평가본에서 기존본과 3회씩 비교 평가해줘.",
+      "rationale": "반복 실패 패턴 추출과 격리 평가본 3회 통제 비교는 self-improvement 핵심 정탐."
+    },
+    {
+      "case_id": "TC-092",
+      "skill": "self-improvement",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["self-improvement"],
+      "confusable_with": null,
+      "prompt": "스킬 SKILL.md 문구를 다듬은 후보 버전이 기존 v1.1.0보다 통과율이 실제로 올랐는지 같은 모델·강도로 통제 A/B 평가를 설계하고 비교표로 정리해줘.",
+      "rationale": "기준본 vs 후보 스킬 변경의 동일 조건 A/B 통제 비교 평가 요청."
+    },
+    {
+      "case_id": "TC-093",
+      "skill": "self-improvement",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["self-improvement"],
+      "confusable_with": null,
+      "prompt": "새로 추가할 스킬의 description이 기존 7개 스킬 트리거와 겹쳐 오탐을 일으키지 않는지 경계 문항으로 충돌 점검해줘.",
+      "rationale": "스킬 설명 간 트리거 겹침·오탐(FP) 충돌 점검 요청."
+    },
+    {
+      "case_id": "TC-094",
+      "skill": "self-improvement",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["self-improvement"],
+      "confusable_with": null,
+      "prompt": "반복되는 재작업 로그에서 프로젝트 전용 이슈와 공통 스킬 개선 후보를 분리하고, 활성 스킬은 건드리지 않은 채 개선안 적용 가치를 평가해줘.",
+      "rationale": "프로젝트 전용 vs 공통 개선 분리 및 비자동 수정 평가 요청."
+    },
+    {
+      "case_id": "TC-095",
+      "skill": "self-improvement",
+      "category": "positive",
+      "expected_trigger": true,
+      "expected_skills": ["self-improvement"],
+      "confusable_with": null,
+      "prompt": "격리된 평가 데이터셋의 SHA-256 지문을 고정한 뒤 기준 프롬프트와 수정 프롬프트의 통과율·오탐·부작용을 비교해서 적용 권고 여부를 판정해줘.",
+      "rationale": "격리 평가본 지문 고정과 기준/후보 비교·적용 권고 판정 요청."
+    },
+    {
+      "case_id": "TC-096",
+      "skill": "self-improvement",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["build-verify"],
+      "confusable_with": "build-verify",
+      "prompt": "invoice.py에서 부가세 소수점 반올림이 1원 틀어지는 단발성 버그를 테스트 작성해서 고쳐줘.",
+      "rationale": "단발성 코드 버그 수정은 self-improvement의 Do NOT 조건(build-verify 대상)."
+    },
+    {
+      "case_id": "TC-097",
+      "skill": "self-improvement",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["reverse-spec"],
+      "confusable_with": "reverse-spec",
+      "prompt": "신규 사내 자산 관리 도구의 기능 범위와 데이터 스키마를 질문으로 구체화해줘.",
+      "rationale": "신규 기능 요구사항 구체화는 reverse-spec 대상."
+    },
+    {
+      "case_id": "TC-098",
+      "skill": "self-improvement",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["evolve-maintain"],
+      "confusable_with": "evolve-maintain",
+      "prompt": "기존 결제 DB에 환불 상태 컬럼을 추가할 때 구버전 데이터 호환성과 롤백을 검증해줘.",
+      "rationale": "DB 스키마 변경 호환성과 롤백은 evolve-maintain 대상."
+    },
+    {
+      "case_id": "TC-099",
+      "skill": "self-improvement",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["independent-review"],
+      "confusable_with": "independent-review",
+      "prompt": "이번 PR의 auth_middleware.diff를 수정 없이 검토해서 보안 결함과 PASS/BLOCK만 알려줘.",
+      "rationale": "단일 PR의 읽기 전용 보안 검토는 independent-review 대상."
+    },
+    {
+      "case_id": "TC-100",
+      "skill": "self-improvement",
+      "category": "negative",
+      "expected_trigger": false,
+      "expected_skills": ["project-memory"],
+      "confusable_with": "project-memory",
+      "prompt": "지금 진행 중인 디버깅 상태와 파일 지문을 다음 세션으로 넘길 수 있게 인계 문서를 작성해줘.",
+      "rationale": "작업 인계 문서 작성은 project-memory 대상."
+    },
+    {
+      "case_id": "TC-101",
+      "skill": "self-improvement",
+      "category": "boundary",
+      "expected_trigger": true,
+      "expected_skills": ["self-improvement"],
+      "confusable_with": "independent-review",
+      "prompt": "평가 결과를 1회만 돌려봤는데 후보가 조금 더 좋아 보여. 분산 미확인 한계를 포함해 기존본 대비 3회 재실행 비교 기준과 보류 게이트를 점검해줘.",
+      "rationale": "단회 실행(n=1) 분산 한계와 3회 통제 비교·보류 게이트 점검은 self-improvement 정탐."
+    },
+    {
+      "case_id": "TC-102",
+      "skill": "self-improvement",
+      "category": "boundary",
+      "expected_trigger": true,
+      "expected_skills": ["self-improvement"],
+      "confusable_with": "evolve-maintain",
+      "prompt": "사내 프로젝트에서 반복된 검토 반려 사례를 공통 스킬 규칙으로 일반화하려 해. 사내 식별자를 제거하고 기존 스킬 트리거와 겹치지 않는지 평가부터 해줘.",
+      "rationale": "반복 실패 비식별화, 공통 후보 일반화, 트리거 겹침 평가는 self-improvement 정탐."
+    },
+    {
+      "case_id": "TC-103",
+      "skill": "self-improvement",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": ["build-verify"],
+      "confusable_with": "build-verify",
+      "prompt": "이미 승인 완료된 스킬 문구 수정안을 실제 skills/build-verify/SKILL.md에 반영하고 tests/test_skills.py를 통과시켜줘.",
+      "rationale": "self-improvement는 활성 스킬을 직접 수정하지 않으며 승인된 실제 반영·테스트는 build-verify 대상."
+    },
+    {
+      "case_id": "TC-104",
+      "skill": "self-improvement",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": ["build-verify"],
+      "confusable_with": "build-verify",
+      "prompt": "같은 모듈에서 테스트가 3번 연속 깨지고 있어. 지금 코드의 근본 원인을 디버깅해서 설계 재검토가 필요한지 보고해줘.",
+      "rationale": "단일 코드 결함의 3회 실패 디버깅 및 설계 재검토는 build-verify 워크플로 대상."
+    },
+    {
+      "case_id": "TC-105",
+      "skill": "self-improvement",
+      "category": "boundary",
+      "expected_trigger": false,
+      "expected_skills": ["independent-review"],
+      "confusable_with": "independent-review",
+      "prompt": "skills/reverse-spec/SKILL.md 개정본 diff에 링크 오류나 구조 위반이 없는지 파일 수정 없이 검토해서 PASS/BLOCK 판정해줘.",
+      "rationale": "스킬 파일에 대한 작업이지만 통제 A/B 평가가 아니라 단일 diff 읽기 전용 판정이므로 independent-review 대상."
+    }
+  ]
+}

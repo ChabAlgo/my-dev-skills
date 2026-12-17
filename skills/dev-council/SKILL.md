@@ -1,7 +1,6 @@
 ---
 name: dev-council
-description: Invoke ONLY when the user explicitly requests dev-council or My Dev Skills for configuring multi-model setup, during end-to-end delivery, when running multi-session independent review, or for session handoff (사용자가 dev-council 또는 My Dev Skills를 명시해 총괄·모델 설정·다중 검토를 실행할 때만 호출). Do NOT trigger automatically for general coding or concept questions.
-disable-model-invocation: true
+description: Use when explicitly requested via dev-council or My Dev Skills for configuring multi-model setup, when coordinating multi-model delivery, during multi-model council reviews, or for switching council models (사용자가 dev-council 또는 My Dev Skills를 명시해 총괄·모델 설정·다중 모델 검토를 요청할 때만 호출). Do NOT trigger automatically for single-skill coding, standalone reviews, session handoffs, or concept questions.
 ---
 
 # dev-council — 개발 총괄 및 다중 모델 검토
@@ -13,14 +12,14 @@ disable-model-invocation: true
 
 ## Input & Output Contract
 
-- **Inputs:** 사용자 개발·유지보수·검토 요청, 저장소 작업 트리, 로컬 설정(`settings.py show`) 또는 T3 활성 공급자 목록(`orchestrator_capabilities`).
-- **Outputs:** 단계별 산출물(`SPEC.md`, 코드 변경, 시험 결과, 검토 판정서, 인계 문서)과 최종 요약 보고서.
-- **Output Format:** 규모별 예산(Small ≤15줄 / Medium ≤60줄 / Large ≤100줄)과 [감사 푸터 양식](assets/audit-footer-template.md)을 따른다. 긴 산출물은 파일로 저장하고 채팅에는 경로와 핵심 표만 반환한다.
+- **Inputs:** 사용자 요청, 작업 트리, 로컬 설정(`settings.py show`) 또는 T3 활성 공급자(`orchestrator_capabilities`).
+- **Outputs:** 단계별 산출물(`SPEC.md`, 코드·시험, 검토 판정서, 인계 문서)과 최종 보고서.
+- **Output Format:** 규모별 예산(Small ≤15줄 / Medium ≤60줄 / Large ≤100줄)과 [감사 푸터 양식](assets/audit-footer-template.md). 긴 산출물은 파일 저장 후 경로·핵심 표만 반환.
 
 ## Workflow
 
 ### 1. 최초 4단계 모델 설정
-`settings.py show`로 설정을 확인한다. 저장값은 변경 요청 시에만 수정한다. 설정이 없으면 임의 추천 없이 4단계를 순서대로 묻는다.
+`settings.py show`로 설정을 확인한다. 저장값은 변경 요청 시에만 수정한다. 설정이 없으면 임의 추천 없이 4단계를 순서대로 묻는다. 사용자 결정 질문(초기 설정·범위 조정)은 선택지와 쉬운 한 줄 설명을 일반 채팅에 먼저 간결하게 올린 뒤 질문 창에는 짧은 선택 라벨만 띄운다(약어 단독·내용 중복 금지, 도구 미지원 시 채팅만 사용).
 1. "단일 모델과 다중 모델 중 어느 방식으로 사용할까요?"만 묻고 답을 기다린다.
 2. 메인을 지정하고 다중이면 서로 다른 기반 모델로 서브 1·2를 선택받는다(중복 시 재선택).
    - T3: `orchestrator_capabilities` 활성 목록 표시(`omittedModels`는 검색·직접 입력).
@@ -29,15 +28,9 @@ disable-model-invocation: true
 4. 검토 강도(`auto`/`light`/`standard`/`strict`), 병렬 여부, 저장·일회성을 확정한다. [설정 형식](references/presets.md) 참고.
 
 ### 2. 워커 라우팅 및 구현
-- [의도 확인과 완료 기준](references/intent.md)을 적용한다. 규칙·진행 상태를 읽고 필요한 워커만 로드한다.
-  - 신규·변경 명세: skills/reverse-spec
-  - 구현·검증: skills/build-verify
-  - 기존 기능 변경·이식: skills/evolve-maintain
-  - 읽기 전용 독립 검토: skills/independent-review
-  - 인계·재개: skills/project-memory
-  - 반복 오류 개선 평가: skills/self-improvement
+- [의도 확인과 완료 기준](references/intent.md)을 적용해 필요한 워커만 로드한다: 명세 `skills/reverse-spec`, 구현·검증 `skills/build-verify`, 기존 변경·이식 `skills/evolve-maintain`, 독립 검토 `skills/independent-review`, 인계·재개 `skills/project-memory`, 반복 오류 평가 `skills/self-improvement`.
 - 검토·설계 전용 요청에서는 제품 코드를 수정하지 않는다.
-- 분산 구현은 메인이 공통 계약과 배타적 파일 범위를 먼저 고정하고 독립 작업만 별도 작업본에 병렬 배정한다(리뷰 CLI는 구현 도구로 사용 금지).
+- 분산 구현은 메인이 공통 계약과 배타적 파일 범위를 먼저 고정하고 독립 작업만 별도 작업본에 병렬 배정한다(리뷰 CLI 구현 금지).
 
 ### 3. T3 Code 및 CLI 다중 세션 검토
 - 검토 계획만 요청해도 허용된 기존 시험은 먼저 실행해 결과를 적고 지적별 심각도를 요구한다. 실행 금지 시 생략한다.
@@ -73,7 +66,11 @@ py -3 -X utf8 -B skills/dev-council/scripts/council.py t3-prepare --stage build-
 {"host_thread_id":"HOST","child_thread_id":"CHILD","requested_model":"MODEL_ID","observed_model":null,"requested_options":{"reasoningEffort":"high"},"observed_options":null,"text":"근거\nNONCE: N\nSHA256: D\nVERDICT: PASS","isolation":"shared","status":"completed","git_before":"S","git_after":"S"}
 ```
 
-감사 예시는 위 양식을 따른다. 수행자, 세션 수, 지문, 실행 증거, 미실행 항목을 구분한다.
+```markdown
+- 수행자·모델: 호스트(조율) / 좌석 0~2 독립 모델 | 세션 수: 1차 3 + 2차 2
+- 범위·지문: HEAD `abc1234` · 검토본 SHA-256 `9f86...`
+- 실행 증거: `unittest` 종료코드 0 (`evidence="host-attested"`) | 미실행·한계: 운영 부하 시험 미포함
+```
 
 ### Bad Example
 - 설정 부재 시 4단계 질문을 생략하고 임의 모델 3개를 자동 배정함.

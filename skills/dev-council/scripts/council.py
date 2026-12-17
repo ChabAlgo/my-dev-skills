@@ -502,6 +502,20 @@ def discard(seat):
             pass
 
 
+STRENGTH_OPTIONS = ("reasoningEffort", "effort", "thought_level", "reasoning_effort")
+
+
+def executed_aliases(target):
+    """Names a provider reports for the requested model run at the requested strength.
+
+    Antigravity reports e.g. gemini-4-neon-high for model gemini-4-neon with thought_level high.
+    Only the exact requested strength counts; any other suffix stays a mismatch.
+    """
+    options = target.get("options") or {}
+    return {f"{target['model']}-{options[key]}" for key in STRENGTH_OPTIONS
+            if isinstance(options.get(key), str) and options[key]}
+
+
 def record_locked(folder, second, index, record, pending):
     plan = current_plan(folder, second)
     seats = {s["index"]: s for s in plan["seats"]}
@@ -555,6 +569,8 @@ def record_locked(folder, second, index, record, pending):
                 raise ValueError("검토본 파일 누락 또는 변경")
         for field in ("model", "options"):
             observed = record.get("observed_" + field)
+            if field == "model" and observed is not None and observed in executed_aliases(target):
+                observed = target["model"]
             expected = json.dumps(target[field], sort_keys=True)
             if (json.dumps(record.get("requested_" + field), sort_keys=True) != expected
                     or (observed is not None and json.dumps(observed, sort_keys=True) != expected)):

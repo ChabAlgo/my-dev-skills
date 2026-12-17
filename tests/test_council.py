@@ -259,6 +259,15 @@ class CouncilTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '표지'):
             council.verify(self.args.run_dir)
 
+    def test_t3_executed_model_with_requested_strength(self):
+        # Antigravity reports <model>-<thought_level> for the requested model and strength.
+        self.prepare('light')
+        self.assertEqual(self.record(0, observed_model='test-high'), 0)
+        for bad in ('test-low', 'test-high-x', 'other-high'):
+            self.prepare('light')
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, 'model 불일치'):
+                self.record(0, observed_model=bad)
+
     def test_t3_multi_and_duplicate_base_model(self):
         multi_cfg = dict(
             mode='multi', level='auto', parallel=True,

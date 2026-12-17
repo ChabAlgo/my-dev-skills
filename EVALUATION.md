@@ -1,6 +1,6 @@
 # 평가 및 배포 무결성 검증 안내 (EVALUATION)
 
-이 문서는 **My Dev Skills (v1.2.0)**의 두 가지 오프라인 검증 절차를 정의합니다.
+이 문서는 **My Dev Skills (v1.2.1)**의 두 가지 오프라인 검증 절차를 정의합니다.
 
 1. **7개 스킬 트리거 평가 (`tools/trigger_eval.py`, `tools/trigger_cases.json`)**: 정탐·오탐·경계 105개 한국어 고유 문항을 라벨과 분리해 블라인드 내보내기하고, 모델/라우터 예측 파일을 채점합니다.
 2. **배포 산출물 및 ZIP 패키지 무결성 검증 (`tools/delivery_check.py`)**: `git ls-files`와 디스크 실제 필수 파일을 비교하고, ZIP 패키지의 파일 누락·내용 해시 불일치·깨진 링크·금지 파일 혼입·경로 순회·`SHA256SUMS.txt`를 점검합니다.
@@ -17,7 +17,7 @@
 
 | 스킬 | 정탐 (`positive`) | 오탐 (`negative`) | 경계 (`boundary`) | 설계 핵심 기준 |
 |---|---:|---:|---:|---|
-| `dev-council` | 5 (T) | 5 (F) | 5 (2T / 3F) | `disable-model-invocation: true` 준수: 정탐은 `/dev-council`·`$dev-council`·`My Dev Skills` 명시 호출 필수; 암묵 요청·개념 질의·`DEV-COUNCIL-WORKER` 재귀 차단·단순 파일 경로 언급은 오탐/경계 F |
+| `dev-council` | 5 (T) | 5 (F) | 5 (2T / 3F) | 명시 호출 전용 준수: 정탐은 `/dev-council`·`$dev-council`·`My Dev Skills` 명시 호출 필수; 암묵 요청·개념 질의·`DEV-COUNCIL-WORKER` 재귀 차단·단순 파일 경로 언급은 오탐/경계 F |
 | `reverse-spec` | 5 (T) | 5 (F) | 5 (2T / 3F) | 모호한 신규·변경 요구 인터뷰, 결정/가정 분리, `REQ-ID↔VER-ID` 초안; 단순 오타·이미 합의된 구현·완성 명세 읽기 전용 판정은 F |
 | `build-verify` | 5 (T) | 5 (F) | 5 (2T / 3F) | 합의된 요구 TDD 구현, 원인 우선 디버깅, 실제 명령 실행 검증, 검토 지적 반영; 사전 요구 탐색·레거시 마이그레이션·읽기 전용 검토는 F |
 | `evolve-maintain` | 5 (T) | 5 (F) | 5 (2T / 3F) | 기존 기능 진화, 호출자·직렬화 영향, DB/API 이식·멱등성·롤백, 전후 회귀 비교·ADR; 그린필드 기획·읽기 전용 검토·독립 신규 유틸 단일 버그는 F |

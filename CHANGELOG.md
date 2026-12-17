@@ -1,5 +1,15 @@
 # 변경 이력
 
+## v1.2.1
+
+- `dev-council`에서 `disable-model-invocation: true`를 제거해 Antigravity(T3 Code 포함)·Claude Code·Codex 3개 앱 모두에서 스킬 목록에 정상 노출되도록 수정했습니다(명시 호출 제한은 `description` 규칙으로 유지).
+- `reverse-spec`(역프롬프트 인터뷰)과 `dev-council`(초기 설정·주요 의사결정)에 **채팅 선게시 + 대화형 질문 창 병행** 규칙을 추가했습니다. 채팅에는 드래그해 사이드 채팅으로 묻기 좋은 간결한 요약(선택지·한 줄 장단점·추천)을 먼저 올리고, 질문 창에는 클릭용 짧은 라벨만 표시해 중복을 피하며 질문 도구가 없는 환경에서는 채팅만으로 진행합니다.
+- `dev-council`의 `description` 트리거에서 하위 워커(`project-memory`, `independent-review`)와 겹치는 문구를 정리하고 `reverse-spec`의 `Good Example`을 합의 전 파일 미생성·질문 창 규칙에 맞게 정합화했습니다(`plugin-eval` Quick 평균 `90.2` Platinum / Standard 평균 `84.1` Gold / 105문항 트리거 F1 `1.0000`, `FP=0`).
+- AI가 내부 문서에 임의로 붙인 약어(`P1~P4`, `REQ-01` 등)의 단독 사용을 금지하고 쉬운 한글 설명을 병기하도록 했으며, 질문 창에서 '기타'로 되물을 때 확정 보류 후 설명 → 질문 창 재표시 규칙을 추가했습니다.
+- 설계 검토 시 실측 전 후속 단계를 검토 제외 범위로 명시하고, 같은 단계에서 2회 연속 반려되거나 지적이 늘어나면 반복 검토를 멈추고 쉬운 한글로 범위 조정 선택지를 제시하도록 `council-protocol.md`를 보완했습니다.
+- `council.py`의 T3 기록 검증(`t3-record`)에서 Antigravity가 실행 모델명을 `<모델>-<추론강도>`(예: `gemini-4-neon-high`) 형태로 보고할 때 요청한 모델·추론 강도와 정확히 일치하는 경우만 정상 인식하도록 보완했습니다(다른 강도·접미사는 기존처럼 불일치 차단).
+- `install.py`의 `RELEASE_HASHES`에 `1.2.0` 해시 표를 추가해 `v1.2.0` 설치본에서 `install.py all --update`로 바로 업데이트·백업·롤백할 수 있습니다.
+
 ## v1.2.0
 
 - 설치본 상태 진단(`--status`), 업데이트 미리보기(`--dry-run`), 백업 및 롤백(`--update`, `--rollback`)을 추가했습니다.

@@ -54,10 +54,7 @@ class SkillStructureTest(unittest.TestCase):
                 self.assertRegex(desc, TRIGGER_RE)
                 self.assertRegex(desc, HANGUL_RE)
                 self.assertIn("Do NOT", desc)
-                if name == "dev-council":
-                    self.assertEqual(fields.get("disable-model-invocation"), "true")
-                else:
-                    self.assertNotIn("disable-model-invocation", fields)
+                self.assertNotIn("disable-model-invocation", fields)
 
     def test_worker_independence_and_portability(self):
         for name in install.SKILLS:
@@ -98,6 +95,8 @@ class SkillStructureTest(unittest.TestCase):
                     self.assertIn(item, text)
                 self.assertIn("### Good Example", text)
                 self.assertIn("### Bad Example", text)
+                if name in ("dev-council", "reverse-spec"):
+                    self.assertIn("질문 창", text)
 
     def test_skill_links_stay_inside_skill(self):
         for name in install.SKILLS:

@@ -1,6 +1,6 @@
 # My Dev Skills
 
-[![버전](https://img.shields.io/badge/version-1.2.0-blue)](VERSION) [![Python](https://img.shields.io/badge/Python-3.11%2B-green)](https://www.python.org/)
+[![버전](https://img.shields.io/badge/version-1.2.1-blue)](VERSION) [![Python](https://img.shields.io/badge/Python-3.11%2B-green)](https://www.python.org/)
 
 [최신 ZIP 다운로드](https://github.com/ChabAlgo/my-dev-skills/releases/latest/download/my-dev-skills.zip) · [버전별 다운로드](https://github.com/ChabAlgo/my-dev-skills/releases) · [변경 이력](CHANGELOG.md) · [현재 버전](VERSION)
 
@@ -48,7 +48,7 @@ Codex, Claude Code, Antigravity에서 요구사항 정리부터 구현·검증·
 **Git** 특정 버전을 받으려면 원하는 릴리스 태그로 복제하세요.
 
 ```sh
-git clone --branch v1.2.0 https://github.com/ChabAlgo/my-dev-skills.git
+git clone --branch v1.2.1 https://github.com/ChabAlgo/my-dev-skills.git
 cd my-dev-skills
 ```
 
@@ -88,7 +88,7 @@ py -3 -X utf8 -B install.py custom "D:\Other\skills" --layout copy
 Git 사용자는 기존 설치와 별도인 새 복제본에서 원하는 태그로 이동하세요.
 
     git fetch --tags
-    git switch --detach v1.2.0
+    git switch --detach v1.2.1
 
 이전 폴더는 보존하고 원하는 태그의 ZIP을 **새 폴더**에 풀어 실행하세요. 아래 예시는 Antigravity용입니다. 앱에 맞게 대상을 변경하세요.
 
@@ -113,7 +113,7 @@ Git 사용자는 기존 설치와 별도인 새 복제본에서 원하는 태그
 
 ## T3에서 사용하기
 
-T3의 Codex에서 사용한다면 `codex` 대상으로 설치합니다. Claude Code에서는 `dev-council`에 `disable-model-invocation: true`가 설정되어 있으므로 자연어 대신 `/dev-council` 또는 `$dev-council`로 명시 호출하세요(예: “`/dev-council` 로컬 CLI 없이 활성 공급자를 보여주고 Strict 검토해줘”). 호스트가 모델 선택을 확인하고 각 검토를 새 하위 대화에 위임합니다. 스크립트는 자료 준비와 결과 검증을 담당합니다. 비밀과 개인정보는 전송 전에 제외하세요.
+T3의 Codex에서 사용한다면 `codex` 대상으로 설치합니다. Codex에서는 `$dev-council`, Claude Code와 Antigravity에서는 `/dev-council` 또는 `dev-council`을 명시해 요청하세요(예: “`/dev-council` 로컬 CLI 없이 활성 공급자를 보여주고 Strict 검토해줘”). 호스트가 모델 선택을 확인하고 각 검토를 새 하위 대화에 위임합니다. 스크립트는 자료 준비와 결과 검증을 담당합니다. 비밀과 개인정보는 전송 전에 제외하세요.
 
 ## 처음 시작하기
 
@@ -189,7 +189,7 @@ run과 recheck의 종료 코드 0은 검토 통과, 1은 반려, 2는 오류입�
 
 [총괄](skills/dev-council/SKILL.md) · [설계](skills/reverse-spec/SKILL.md) · [구현](skills/build-verify/SKILL.md) · [유지보수](skills/evolve-maintain/SKILL.md) · [검토](skills/independent-review/SKILL.md) · [인계](skills/project-memory/SKILL.md) · [개선](skills/self-improvement/SKILL.md)
 
-구현 분배, 인계, 회귀 시험과 개선 후보 관리는 호스트가 각 스킬 지침에 따라 수행합니다. `dev-council`은 명시 호출 전용 총괄(`disable-model-invocation: true`)이며 나머지 6개 스킬은 독립 실행 가능한 순수 워커로 동작합니다. 세부 규칙(`references/`)과 재사용 양식(`assets/`)은 필요할 때만 읽도록 분리했습니다: [작업 계획](skills/build-verify/assets/plan-template.md) · [원인 우선 디버깅](skills/build-verify/references/debugging.md) · [검토 관점과 지적 처리](skills/independent-review/references/review-guide.md) · [분야별 점검표](skills/independent-review/references/domain-checks.md) · [감사 푸터 양식](skills/dev-council/assets/audit-footer-template.md). CLI 자동화 범위는 설정, 검토, 설치입니다. 초기판의 자동 대체 및 임의 명령 프리셋은 제거했습니다.
+구현 분배, 인계, 회귀 시험과 개선 후보 관리는 호스트가 각 스킬 지침에 따라 수행합니다. `dev-council`은 명시 호출 전용 총괄(3개 앱 모두 노출되도록 `description`으로만 명시 호출 제한)이며 나머지 6개 스킬은 독립 실행 가능한 순수 워커로 동작합니다. 세부 규칙(`references/`)과 재사용 양식(`assets/`)은 필요할 때만 읽도록 분리했습니다: [작업 계획](skills/build-verify/assets/plan-template.md) · [원인 우선 디버깅](skills/build-verify/references/debugging.md) · [검토 관점과 지적 처리](skills/independent-review/references/review-guide.md) · [분야별 점검표](skills/independent-review/references/domain-checks.md) · [감사 푸터 양식](skills/dev-council/assets/audit-footer-template.md). CLI 자동화 범위는 설정, 검토, 설치입니다. 초기판의 자동 대체 및 임의 명령 프리셋은 제거했습니다.
 
     py -3 -X utf8 -B -m unittest discover -s tests
     py -3 -X utf8 -B skills/dev-council/scripts/council.py self-test

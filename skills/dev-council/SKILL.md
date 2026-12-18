@@ -5,7 +5,6 @@ description: Use when explicitly requested via dev-council or My Dev Skills for 
 
 # dev-council — 개발 총괄 및 다중 모델 검토
 
-사용자가 명시적으로 호출한 작업의 모델 설정, 워커 단계 연결, 분산 구현, 독립 다중 검토와 인계를 관리한다.
 하위 스크립트는 이 파일 기준 `scripts/` 절대 경로로 호출한다(Windows `py -3 -X utf8 -B`, 그 외 `python3 -X utf8 -B`).
 
 > **재귀 위임 차단:** `DEV_COUNCIL_WORKER`·`JK_REVIEW_DELEGATED_BY` 환경 변수, 작업 지시의 `DEV-COUNCIL-WORKER`, 실행 폴더의 `.dev-council-worker` 감지 시 총괄을 중단하고 배정된 작업만 수행한다.
@@ -22,6 +21,7 @@ description: Use when explicitly requested via dev-council or My Dev Skills for 
 `settings.py show`로 설정을 확인한다. 저장값은 변경 요청 시에만 수정한다. 설정이 없으면 임의 추천 없이 4단계를 순서대로 묻는다. 사용자 결정 질문(초기 설정·범위 조정)은 선택지와 쉬운 한 줄 설명을 일반 채팅에 먼저 간결하게 올린 뒤 질문 창에는 짧은 선택 라벨만 띄운다(약어 단독·내용 중복 금지, 도구 미지원 시 채팅만 사용).
 1. "단일 모델과 다중 모델 중 어느 방식으로 사용할까요?"만 묻고 답을 기다린다.
 2. 메인을 지정하고 다중이면 서로 다른 기반 모델로 서브 1·2를 선택받는다(중복 시 재선택).
+   - Orca: 워커 서버에서 지원하는 모델과 강도를 확인한다.
    - T3: `orchestrator_capabilities` 활성 목록 표시(`omittedModels`는 검색·직접 입력).
    - CLI: `settings.py catalog`의 설치 여부와 조회 시각 표시.
 3. 모델별 지원 추론 강도를 확인한다(미확인 옵션 추정 금지; 미지원 시 기본값 한계 명시).
@@ -32,9 +32,10 @@ description: Use when explicitly requested via dev-council or My Dev Skills for 
 - 검토·설계 전용 요청에서는 제품 코드를 수정하지 않는다.
 - 분산 구현은 메인이 공통 계약과 배타적 파일 범위를 먼저 고정하고 독립 작업만 별도 작업본에 병렬 배정한다(리뷰 CLI 구현 금지).
 
-### 3. T3 Code 및 CLI 다중 세션 검토
+### 3. 호스트 및 CLI 검토
 - 검토 계획만 요청해도 허용된 기존 시험은 먼저 실행해 결과를 적고 지적별 심각도를 요구한다. 실행 금지 시 생략한다.
 - **호스트 대조:** `inheritedProviderInstanceId`·`inheritedModel`이 지정 메인과 다르면 메인 인계를 우선한다. 명시 승인 시에만 현 호스트가 조율하며, 이때도 구현 메인은 지정 모델에 위임한다.
+- **Orca 조율 세션:** [Orca 절차](references/orca.md)로 설정·검토한다.
 - **T3 절차:** [검토 실행 절차](references/council-protocol.md)에 따라 `t3-prepare` → `t3-record` → Strict 통과 시 `t3-recheck-prepare` → `t3-recheck-record`를 수행한다.
   - 호스트는 좌석에서 제외하고 메인부터 매번 새 `delegate_task`로 위임한다.
   - `interactionMode="default"`, 단일 Git은 `worktree`, 비 Git·멀티레포는 `shared` + 전후 스냅샷 비교.
@@ -91,5 +92,5 @@ py -3 -X utf8 -B skills/dev-council/scripts/council.py t3-prepare --stage build-
 
 ## References & Related Skills
 
-- 내부 참조: [검토 실행 절차](references/council-protocol.md) · [설정 형식](references/presets.md) · [감사 푸터 양식](assets/audit-footer-template.md)
+- 내부 참조: [검토 실행 절차](references/council-protocol.md)
 - 연계 워커 (Related Skills): skills/reverse-spec · skills/build-verify · skills/evolve-maintain · skills/independent-review · skills/project-memory · skills/self-improvement

@@ -134,13 +134,13 @@ def lookup(provider):
 
 def save(config, replace=False, catalog_mode='cli'):
     validate(config, strict_base_model=True)
-    if catalog_mode not in ('cli', 't3'):
+    if catalog_mode not in ('cli', 't3', 'orca'):
         raise ValueError('Invalid catalog mode')
     path = home() / 'preferences.json'
     if not replace and path.exists():
         raise FileExistsError('기존 설정 변경은 setup --replace를 사용하세요.')
     for member in config['members']:
-        if catalog_mode == 't3':
+        if catalog_mode in ('t3', 'orca'):
             continue
         provider = canonical_provider(member['provider'])
         if provider not in CLI_PROVIDERS:
@@ -276,7 +276,7 @@ def main():
     targets.add_argument('--stdin', action='store_true', required=True)
     targets.add_argument('--replace', action='store_true')
     setup = commands.add_parser('setup')
-    setup.add_argument('--catalog-mode', choices=('cli', 't3'), default='cli')
+    setup.add_argument('--catalog-mode', choices=('cli', 't3', 'orca'), default='cli')
     setup.add_argument('--stdin', action='store_true', help='Read preferences JSON from stdin')
     setup.add_argument('--replace', action='store_true', help='Explicitly replace existing preferences')
     commands.add_parser('catalog').add_argument('provider', nargs='?', choices=PROVIDERS)
@@ -301,8 +301,8 @@ def main():
         persist = True
         if args.stdin:
             result = json.loads(sys.stdin.read().lstrip('\ufeff'))
-        elif args.catalog_mode == 't3':
-            parser.error('T3 setup requires --stdin')
+        elif args.catalog_mode in ('t3', 'orca'):
+            parser.error(f'{args.catalog_mode} setup requires --stdin')
         elif sys.stdin.isatty():
             result, persist = _interactive()
         else:

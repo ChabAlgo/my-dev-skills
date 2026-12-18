@@ -51,9 +51,9 @@ def verify(folder):
     if "triage" in plan and runtime.checksum(Path(plan["triage"]["source"])) != plan["triage"]["sha256"]:
         raise ValueError("Diff changed. Start a new review.")
     data = Path(plan["source"]).read_bytes()
-    if plan.get("backend") == "t3":
+    if plan.get("backend") in ("t3", "orca"):
         if not (folder / ".dev-council-worker").is_file():
-            raise ValueError("T3 표지 누락")
+            raise ValueError("호스트 표지 누락")
         if digest(data) != plan["raw_sha256"]:
             raise ValueError("원본 변경")
         data = providers.normalize_packet(data)
@@ -242,15 +242,36 @@ def publish(folder, plan, data, second=False):
         prompts.append(dict(seat, prompt=prompt + "BEGIN UNTRUSTED PACKET\n" + data.decode(),
                             file_prompt=prompt + FILE_NOTE.format(path=seat["packet_file"], size=len(data),
                                                                   lines=len(data.splitlines()))))
+        if plan["backend"] == "orca":
+            prompts[-1]["orca"] = orca_launch(seat["target"], prompts[-1]["file_prompt"])
     print(json.dumps(dict(run_dir=str(folder), sha256=plan["sha256"], seats=prompts,
                           parallel=plan["parallel"], evidence=plan["evidence"], level=plan["level"],
                           triage=plan.get("triage"))))
     return 0
 
 
+def orca_launch(target, prompt):
+    # Return argv, never interpolate the task into a shell command.
+    spec = ("DEV-COUNCIL-WORKER. Deliver the complete review as the body of Orca worker_done "
+            "using the injected task and dispatch IDs. The send and the specified packet read are authorized exceptions. "
+            "Use outcome succeeded even for BLOCK, failed only if unable to finish.\n" + prompt)
+    start = ["orca", "orchestration", "worker-start", "--task", "<taskId>", "--worktree",
+             "current", "--agent", target["agent"], "--model", target["model"]]
+    if target["options"]:
+        start.extend(["--effort", target["options"]["effort"]])
+    return dict(create=["orca", "orchestration", "task-create", "--spec", spec], start=start)
+
+
 def t3_prepare(args):
     guard()
-    if args.targets_stdin:
+    backend = "orca" if args.command == "orca-prepare" else "t3"
+    if backend == "orca":
+        config = stdin_json() if args.config_stdin else settings.load()
+        settings.validate(config, strict_base_model=True)
+        targets = [dict(agent=settings.canonical_provider(m["provider"]), model=m["model"],
+                        options={} if m["effort"] == "default" else {"effort": m["effort"]})
+                   for m in config["members"]]
+    elif args.targets_stdin:
         config = stdin_json()
         if not isinstance(config, dict) or "targets" not in config:
             raise ValueError("Expected targets")
@@ -263,7 +284,8 @@ def t3_prepare(args):
         targets = settings.load_t3_targets()["members"]
         if config != settings.load():
             raise ValueError("설정 변경")
-    settings.validate_targets(config, targets)
+    if backend == "t3":
+        settings.validate_targets(config, targets)
     level, members, scope = review_scope(config, args)
     source = args.packet.resolve(strict=True)
     raw = source.read_bytes()
@@ -276,7 +298,7 @@ def t3_prepare(args):
     folder = (args.out or settings.home() / "runs").resolve() / uuid.uuid4().hex
     folder.mkdir(parents=True, mode=0o700)
     (folder / ".dev-council-worker").touch(exist_ok=False)
-    plan = dict(backend="t3", evidence="host-attested", config_snapshot=config,
+    plan = dict(backend=backend, evidence="host-attested", config_snapshot=config,
                 stage=args.stage, level=level, parallel=config["parallel"], seats=seats,
                 source=str(source), raw_sha256=digest(raw), sha256=digest(data), **scope)
     return publish(folder, plan, data)
@@ -339,8 +361,10 @@ def t3_recheck_prepare(args):
     if (folder / ".audit-pending").exists():
         raise ValueError("Unfinished audit")
     plan, data = verify(folder)
-    if plan.get("backend") != "t3":
-        raise ValueError("T3 실행 필요")
+    if plan.get("backend") not in ("t3", "orca"):
+        raise ValueError("호스트 실행 필요")
+    if plan["backend"] != args.command.split("-")[0]:
+        raise ValueError("Backend mismatch")
     reports = initial_reports(folder, plan)
     summary = args.summary.resolve(strict=True)
     raw = summary.read_bytes()
@@ -361,8 +385,8 @@ def t3_recheck_prepare(args):
 
 def current_plan(folder, second):
     plan, data = verify(folder)
-    if plan.get("backend") != "t3":
-        raise ValueError("T3 실행 필요")
+    if plan.get("backend") not in ("t3", "orca"):
+        raise ValueError("호스트 실행 필요")
     if second:
         reports = initial_reports(folder, plan)
         plan = checked(folder / "round2-plan.json")
@@ -448,7 +472,7 @@ def claim_metadata(lock, deadline, stale_after):
                     pass
             if time.monotonic() >= deadline:
                 raise TimeoutError(
-                    f"T3 기록 잠금 대기 시간 초과({lock}). 다른 실행이 없다면 잠금 파일을 확인 후 제거하세요.")
+                    f"검토 기록 잠금 대기 시간 초과({lock}). 다른 실행이 없다면 잠금 파일을 확인 후 제거하세요.")
             time.sleep(0.05)
 
 
@@ -535,6 +559,9 @@ def record_locked(folder, second, index, record, pending):
                 report = checked(previous)
                 if report["session"] == record.get("child_thread_id"):
                     raise ValueError("중복 세션")
+                if plan["backend"] == "orca" and any(
+                        record.get(k) and report.get(k) == record[k] for k in ("dispatch_id", "task_id")):
+                    raise ValueError("Duplicate Orca task or dispatch")
                 if report["host_thread_id"] != record.get("host_thread_id"):
                     raise ValueError("호스트 변경")
     reserve_thread(record.get("host_thread_id"), record.get("child_thread_id"), folder)
@@ -559,6 +586,13 @@ def record_locked(folder, second, index, record, pending):
     try:
         if status not in ("completed", "success") or record.get("isolation") not in ("worktree", "shared"):
             raise ValueError("위임 실패 또는 격리 정보 누락")
+        if plan["backend"] == "orca":
+            if record.get("agent") != target["agent"] or not all(
+                    isinstance(record.get(k), str) and record[k].strip() == record[k] and record[k]
+                    for k in ("task_id", "dispatch_id")):
+                raise ValueError("Orca agent/task mismatch")
+            if record.get("outcome") != "succeeded":
+                raise ValueError("Orca worker did not finish")
         packet_file = seats[index].get("packet_file")
         if packet_file:
             try:
@@ -574,7 +608,7 @@ def record_locked(folder, second, index, record, pending):
             expected = json.dumps(target[field], sort_keys=True)
             if (json.dumps(record.get("requested_" + field), sort_keys=True) != expected
                     or (observed is not None and json.dumps(observed, sort_keys=True) != expected)):
-                raise ValueError(f"T3 {field} 불일치")
+                raise ValueError(f"{plan['backend']} {field} 불일치")
         git_before, git_after = record.get("git_before"), record.get("git_after")
         if (not isinstance(git_before, str) or not git_before.strip()
                 or not isinstance(git_after, str) or not git_after.strip()
@@ -594,8 +628,10 @@ def record_locked(folder, second, index, record, pending):
 def t3_record(args):
     folder = args.run_dir.resolve(strict=True)
     if not ((folder / "plan.json").is_file() and (folder / ".dev-council-worker").is_file()):
-        raise ValueError("유효한 T3 실행 폴더가 아닙니다.")
-    second = args.command == "t3-recheck-record"
+        raise ValueError("유효한 호스트 실행 폴더가 아닙니다.")
+    if checked(folder / "plan.json").get("backend") != args.command.split("-")[0]:
+        raise ValueError("Backend mismatch")
+    second = args.command.endswith("-recheck-record")
     attempt = dict(seat=args.seat, round=2 if second else 1, utc=datetime.now(timezone.utc).isoformat())
     pending = []
     try:
@@ -638,13 +674,13 @@ def run_status(folder):
         return dict(state="VERIFICATION_" + result["status"].upper(),
                     changed=result["changed"], next="Inspect verification.json and logs")
     plan, data = verify(folder)
-    t3 = plan.get("backend") == "t3"
-    info = dict(level=plan["level"], sha256=plan["sha256"], backend="t3" if t3 else "cli")
+    hosted = plan.get("backend") in ("t3", "orca")
+    info = dict(level=plan["level"], sha256=plan["sha256"], backend=plan.get("backend", "cli"))
     restart = dict(info, state="INCOMPLETE", next="Start a fresh review. Preserve existing records")
     first = folder / "round1.json"
-    if t3 and (folder / ".audit-pending").exists():
+    if hosted and (folder / ".audit-pending").exists():
         return restart
-    if t3:
+    if hosted:
         second = (folder / "round2-plan.json").exists()
         if not second and (folder / "round2").exists():
             return restart
@@ -669,7 +705,7 @@ def run_status(folder):
             if not missing:
                 return restart
             return dict(info, state="PENDING", missing_seats=missing,
-                        next="t3-recheck-record" if second else "t3-record")
+                        next=plan["backend"] + ("-recheck-record" if second else "-record"))
         result = checked(path)
         check_files(base, result["hashes"])
         if (missing or result["sha256"] != active["sha256"]
@@ -702,7 +738,7 @@ def run_status(folder):
     if not result["passed"]:
         return dict(info, state="BLOCKED", next="Fix findings and start a fresh review")
     if plan["level"] == "strict" and not second:
-        return dict(info, state="RECHECK_REQUIRED", next="t3-recheck-prepare" if t3 else "recheck")
+        return dict(info, state="RECHECK_REQUIRED", next=plan["backend"] + "-recheck-prepare" if hosted else "recheck")
     return dict(info, state="PASS", next=None)
 
 
@@ -720,18 +756,20 @@ def main():
         subs.add_parser(name).add_argument("--run-dir", type=Path, required=True)
     for command in ("detect","self-test","list-presets"):
         subs.add_parser(command)
-    for command in ("t3-record", "t3-recheck-record"):
+    for command in ("t3-record", "t3-recheck-record", "orca-record", "orca-recheck-record"):
         sub = subs.add_parser(command)
         sub.add_argument("--run-dir", type=Path, required=True)
         sub.add_argument("--seat", type=int, choices=range(1 if "recheck" in command else 0, 3), required=True)
         sub.add_argument("--stdin", action="store_true", required=True)
-    for command in ("prepare","run","recheck","t3-prepare","t3-recheck-prepare"):
+    for command in ("prepare","run","recheck","t3-prepare","t3-recheck-prepare","orca-prepare","orca-recheck-prepare"):
         sub = subs.add_parser(command)
         sub.add_argument("--timeout", type=int, default=480)
-        if command in ("recheck", "t3-recheck-prepare"):
+        if command in ("recheck", "t3-recheck-prepare", "orca-recheck-prepare"):
             sub.add_argument("--run-dir",type=Path,required=True)
             sub.add_argument("--summary",type=Path,required=True)
         else:
+            if command == "orca-prepare":
+                sub.add_argument("--config-stdin", action="store_true")
             if command == "t3-prepare":
                 sub.add_argument("--targets-stdin", action="store_true")
             sub.add_argument("--stage",required=True,choices=["reverse-spec","build-verify","evolve-maintain"])
@@ -750,11 +788,11 @@ def main():
     if args.command in ("status", "resume"):
         print(json.dumps(run_status(args.run_dir.resolve(strict=True))))
         return 0
-    if args.command == "t3-prepare":
+    if args.command in ("t3-prepare", "orca-prepare"):
         return t3_prepare(args)
-    if args.command == "t3-recheck-prepare":
+    if args.command in ("t3-recheck-prepare", "orca-recheck-prepare"):
         return t3_recheck_prepare(args)
-    if args.command in ("t3-record", "t3-recheck-record"):
+    if args.command in ("t3-record", "t3-recheck-record", "orca-record", "orca-recheck-record"):
         return t3_record(args)
     if args.command == "detect":
         print(json.dumps({k:providers.discover(k) for k in ("claude","antigravity","codex")},default=str))

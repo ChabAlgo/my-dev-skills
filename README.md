@@ -1,6 +1,6 @@
 # My Dev Skills
 
-[![버전](https://img.shields.io/badge/version-1.2.1-blue)](VERSION) [![Python](https://img.shields.io/badge/Python-3.11%2B-green)](https://www.python.org/)
+[![버전](https://img.shields.io/badge/version-1.3.0-blue)](VERSION) [![Python](https://img.shields.io/badge/Python-3.11%2B-green)](https://www.python.org/)
 
 [최신 ZIP 다운로드](https://github.com/ChabAlgo/my-dev-skills/releases/latest/download/my-dev-skills.zip) · [버전별 다운로드](https://github.com/ChabAlgo/my-dev-skills/releases) · [변경 이력](CHANGELOG.md) · [현재 버전](VERSION)
 
@@ -48,7 +48,7 @@ Codex, Claude Code, Antigravity에서 요구사항 정리부터 구현·검증·
 **Git** 특정 버전을 받으려면 원하는 릴리스 태그로 복제하세요.
 
 ```sh
-git clone --branch v1.2.1 https://github.com/ChabAlgo/my-dev-skills.git
+git clone --branch v1.3.0 https://github.com/ChabAlgo/my-dev-skills.git
 cd my-dev-skills
 ```
 
@@ -88,7 +88,7 @@ py -3 -X utf8 -B install.py custom "D:\Other\skills" --layout copy
 Git 사용자는 기존 설치와 별도인 새 복제본에서 원하는 태그로 이동하세요.
 
     git fetch --tags
-    git switch --detach v1.2.1
+    git switch --detach v1.3.0
 
 이전 폴더는 보존하고 원하는 태그의 ZIP을 **새 폴더**에 풀어 실행하세요. 아래 예시는 Antigravity용입니다. 앱에 맞게 대상을 변경하세요.
 
@@ -180,6 +180,12 @@ Windows에서는 .cmd와 .ps1 실행 래퍼를 지원하지 않습니다. 네이
     py -3 -X utf8 -B skills/dev-council/scripts/council.py recheck --run-dir "실행 폴더" --summary summary.txt
 
 run과 recheck의 종료 코드 0은 검토 통과, 1은 반려, 2는 오류입니다. 후보 변경이나 실패가 있으면 새 실행을 시작합니다. 로컬 해시 기록은 신뢰할 수 있는 개인 폴더에서 사용하세요.
+
+### Orca
+
+Orca에서 Codex 또는 Claude Code의 기존 설치를 사용합니다. 조율 세션에서 `$dev-council Orca로 현재 변경을 검토해줘`라고 요청하세요.
+[Orca 설정과 실행 방법](skills/dev-council/references/orca.md)에서 워커별 모델·강도 지정, 결과 기록, 재검토를 확인할 수 있습니다.
+로컬에서 검토 파일을 함께 읽는 환경을 대상으로 합니다. 실제 Orca 연결은 별도 확인이 필요합니다.
 
 ### T3 Code
 

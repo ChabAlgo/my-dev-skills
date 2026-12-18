@@ -1,6 +1,6 @@
 # 평가 및 배포 무결성 검증 안내 (EVALUATION)
 
-이 문서는 **My Dev Skills (v1.2.1)**의 두 가지 오프라인 검증 절차를 정의합니다.
+이 문서는 **My Dev Skills (v1.3.0)**의 두 가지 오프라인 검증 절차를 정의합니다.
 
 1. **7개 스킬 트리거 평가 (`tools/trigger_eval.py`, `tools/trigger_cases.json`)**: 정탐·오탐·경계 105개 한국어 고유 문항을 라벨과 분리해 블라인드 내보내기하고, 모델/라우터 예측 파일을 채점합니다.
 2. **배포 산출물 및 ZIP 패키지 무결성 검증 (`tools/delivery_check.py`)**: `git ls-files`와 디스크 실제 필수 파일을 비교하고, ZIP 패키지의 파일 누락·내용 해시 불일치·깨진 링크·금지 파일 혼입·경로 순회·`SHA256SUMS.txt`를 점검합니다.

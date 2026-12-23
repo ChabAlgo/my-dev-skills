@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="530" viewBox="0 0 1120 530" role="img" aria-labelledby="title desc">
+<title id="title">dev-council 작업 흐름</title>
+<desc id="desc">사용자의 목표와 제한을 확인하고 필요한 모듈을 선택합니다. 시험과 검토 후에 요구사항을 다시 확인합니다.</desc>
+<defs>
+  <linearGradient id="sky" x2="1" y2=".6"><stop stop-color="#101d36"/><stop offset="1" stop-color="#0b2831"/></linearGradient>
+  <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#9cdbe3" opacity=".12"/></pattern>
+</defs>
+<rect width="1120" height="530" rx="24" fill="url(#sky)"/>
+<rect width="1120" height="530" rx="24" fill="url(#grid)"/>
+<g font-family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif" fill="#f7fbff">
+<g transform="translate(49 43)" fill="none" stroke="#5ce3c4" stroke-width="4">
+  <path d="M8 36 25 6 42 36Z"/><g fill="#143444"><circle cx="8" cy="36" r="6"/><circle cx="25" cy="6" r="6"/><circle cx="42" cy="36" r="6"/></g>
+</g>
+<text x="116" y="80" font-size="46" font-weight="700">dev-council</text>
+<text x="1072" y="73" text-anchor="end" font-size="23" fill="#94efda">한 번의 요청 · 6개 전문 모듈</text>
+<path d="M48 115H1072" stroke="#385163"/>
+<text x="48" y="170" font-weight="700" font-size="32">“중복 저장은 막고, 기존 파일 이름은 유지해 줘.”</text>
+<g transform="translate(48 213)">
+<rect width="235" height="176" rx="16" fill="#152f43" stroke="#3d596d"/>
+<text x="20" y="37" font-size="19" font-weight="700" fill="#a4c4ff">01</text>
+<text x="20" y="78" font-size="28" font-weight="700">요구 확인</text>
+<text x="20" y="118" fill="#d2e2ee" font-size="21">막을 동작과<tspan x="20" dy="30">유지할 동작 구분</tspan></text>
+</g>
+<path d="M292 294l7 7-7 7" stroke="#8cdace" stroke-width="3" fill="none"/>
+<g transform="translate(311 213)">
+<rect width="235" height="176" rx="16" fill="#152f43" stroke="#3d596d"/>
+<text x="20" y="37" font-size="19" font-weight="700" fill="#a4c4ff">02</text>
+<text x="20" y="78" font-size="28" font-weight="700">작업 선택</text>
+<text x="20" y="118" fill="#d2e2ee" font-size="21">기존 동작 조사 후<tspan x="20" dy="30">필요한 부분 수정</tspan></text>
+</g>
+<path d="M555 294l7 7-7 7" stroke="#8cdace" stroke-width="3" fill="none"/>
+<g transform="translate(574 213)">
+<rect width="235" height="176" rx="16" fill="#152f43" stroke="#3d596d"/>
+<text x="20" y="37" font-size="19" font-weight="700" fill="#68e4ca">03</text>
+<text x="20" y="78" font-size="28" font-weight="700">검증·검토</text>
+<text x="20" y="118" fill="#d2e2ee" font-size="21">두 조건을 시험하고<tspan x="20" dy="30">위험도에 따라 검토</tspan></text>
+</g>
+<path d="M818 294l7 7-7 7" stroke="#8cdace" stroke-width="3" fill="none"/>
+<g transform="translate(837 213)">
+<rect width="235" height="176" rx="16" fill="#152f43" stroke="#3d596d"/>
+<text x="20" y="37" font-size="19" font-weight="700" fill="#68e4ca">04</text>
+<text x="20" y="78" font-size="28" font-weight="700">결과 대조</text>
+<text x="20" y="118" fill="#d2e2ee" font-size="21">조건별 결과와<tspan x="20" dy="30">미확인 사항 보고</tspan></text>
+</g>
+
+<path d="M956 390v30H428v-27m-7 8 7-8 7 8" fill="none" stroke="#70d7c7" stroke-width="2.5"/>
+<text x="692" y="450" text-anchor="middle" font-size="20" fill="#86ebd3">조건을 충족하지 못하면 해당 작업만 다시 확인</text>
+<text x="48" y="498" font-size="20" fill="#bed5e7">전문 모듈　 요구사항 정리　 /　 구현·시험　 /　 유지보수　 /　 독립 검토　 /　 인계　 /　 반복 개선</text>
+</g></svg>

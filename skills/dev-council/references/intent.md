@@ -17,13 +17,21 @@
 브랜치 종료 전 현재 저장소와 브랜치, 스테이징·미추적 파일, 배포본 시험과 복원 방법을 확인한다. 사용자 승인 범위에서만 커밋·게시한다. 기존 작업이나 다른 작업 공간을 임의로 정리하지 않는다.
 
 ## 다단계 작업표 점검 (선택)
-복잡한 작업에만 개인 작업 폴더에 아래 JSON을 작성한다. 저장소 루트에서 `py -3 -X utf8 -B skills/dev-council/scripts/plan_check.py PLAN.json`을 실행한다.
+복잡한 작업에만 개인 작업 폴더에 아래 JSON을 작성한다. 대상 Git 저장소 루트에서 `py -3 -X utf8 -B <스킬절대경로>/scripts/plan_check.py PLAN.json`을 실행한다.
 
 ```json
-{"required":["R1","R2"],"tasks":[
- {"id":"T1","after":[],"covers":["R1"],"files":["src/save.py"],"state":"done","evidence":"save-test.log"},
+{"required":["R1","R2"],"criteria":{"R1":{"expect":"저장 성공","forbid":"원본 삭제"}},"tasks":[
+ {"id":"T1","after":[],"covers":["R1"],"files":["src/save.py"],"state":"done","evidence":"../records/RUN_ID"},
  {"id":"T2","after":["T1"],"covers":["R2"],"files":["tests/test_failure.py"],"state":"pending"}
 ]}
 ```
 
 상태는 pending, active, blocked, done 중 하나다. ready는 실행 중인 작업과 파일 이름이 겹치지 않고 선행 작업이 끝난 후보 목록이다. 소유 파일은 디렉터리나 패턴 대신 실제 저장소 상대 경로를 쓴다. 별칭·링크와 공유 자원은 호스트가 별도로 확인한다. unverified는 완료 근거가 연결되지 않은 필수 요구다. ready_for_review는 검토 가능 표시이며 증거 내용과 최신 여부는 실제 시험으로 확인한다.
+
+ready_for_review는 작업표 구성만 검사한다. 과거 문자열 근거는 계속 읽되 미확인으로 남긴다.
+검증할 때 저장소 밖에 기록하고 실제 요구 ID를 지정한다. 예시 명령은 스킬의 scripts 경로를 사용한다.
+
+    py -3 -X utf8 -B council.py verify-run --plan PLAN.json --requirement R1 --cwd . -- py -3 -X utf8 -B -m unittest discover -s tests
+
+evidence에는 출력된 run_dir을 넣는다. ready_for_acceptance는 실행 전후 동일한 기대·금지 기준과 최신 unittest 실행 기록을 갖춰 사람이 검수할 수 있다는 뜻이다. 자동 승인을 뜻하지 않는다. unverified가 비어도 작업별 evidence에서 미확인 사유를 확인한다. 요구 ID가 없는 보조 작업도 완료로 표시했다면 유효한 실행 근거가 필요하다. 한 번의 점검에서 같은 실행 폴더의 Git 상태만 공유하고 작업별 요구 연결과 로그는 따로 검사한다. 변경 중에는 결과를 확정하지 말고 작업 종료 후 다시 점검한다. 명령과 각 시험이 실제 사용자 행동을 검사하는지 원문과 결과를 대조한다. 낡은 기록, 미상, 실행 0건, 일부 생략, 다른 시험 도구와 diff 단독 지문은 별도 확인한다. 로컬 해시는 변경 탐지용이며 작성자 인증이 아니다. Git 무시 파일과 외부 환경은 별도 확인한다.
+작업 전 변경 파일과 미추적 파일을 확인한다. 전체 변경을 반영한 --diff를 전달하고 테스트되지 않은 동작 변경은 strict로 높인다. 자료 없는 구현은 strict가 기본이며 사용자 하향 승인 후에만 --confirmed-lower와 --level을 함께 사용한다.

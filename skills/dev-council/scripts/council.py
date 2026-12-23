@@ -82,8 +82,14 @@ def compute_seats(config, stage, level_override):
 
 def review_scope(config, args):
     diff = getattr(args, "diff", None)
+    confirmed = getattr(args, "confirmed_lower", False)
+    if confirmed and (diff or args.stage == "reverse-spec" or args.level not in ("light", "standard")):
+        raise ValueError("--confirmed-lower requires --level light or standard on implementation without diff")
     if not diff:
-        return (*compute_seats(config, args.stage, args.level), {})
+        requested = args.level
+        if args.stage != "reverse-spec" and not confirmed:
+            requested = "strict"
+        return (*compute_seats(config, args.stage, requested), {})
     info = runtime.triage(diff)
     levels = [info["level"], args.level, config["level"]]
     selected = max((v for v in levels if v in LEVELS), key=LEVELS.get)
@@ -745,8 +751,11 @@ def run_status(folder):
 def main():
     parser = argparse.ArgumentParser()
     subs = parser.add_subparsers(dest="command", required=True)
+    subs.add_parser("inspect").add_argument("--cwd", type=Path, default=Path.cwd())
     subs.add_parser("triage").add_argument("--diff", type=Path, required=True)
     sub = subs.add_parser("verify-run")
+    sub.add_argument("--plan", type=Path)
+    sub.add_argument("--requirement", action="append", default=[])
     sub.add_argument("--cwd", type=Path, default=Path.cwd())
     sub.add_argument("--out", type=Path)
     sub.add_argument("--diff", type=Path)
@@ -772,6 +781,8 @@ def main():
                 sub.add_argument("--config-stdin", action="store_true")
             if command == "t3-prepare":
                 sub.add_argument("--targets-stdin", action="store_true")
+            sub.add_argument("--confirmed-lower", action="store_true",
+                             help="User explicitly approved lower review without a diff")
             sub.add_argument("--stage",required=True,choices=["reverse-spec","build-verify","evolve-maintain"])
             sub.add_argument("--diff", type=Path)
             sub.add_argument("--packet",required=True,type=Path)
@@ -779,6 +790,9 @@ def main():
             sub.add_argument("--out",type=Path)
     args = parser.parse_args()
     guard()
+    if args.command == "inspect":
+        print(json.dumps(runtime.inspect_project(args.cwd)))
+        return 0
     if args.command == "triage":
         print(json.dumps(runtime.triage(args.diff)))
         return 0
@@ -786,7 +800,13 @@ def main():
         guard(args.cwd)
         return runtime.verify_run(args, args.out or settings.home() / "verification", seal)
     if args.command in ("status", "resume"):
-        print(json.dumps(run_status(args.run_dir.resolve(strict=True))))
+        folder = args.run_dir.resolve(strict=True)
+        info = run_status(folder)
+        if args.command == "resume" and info["state"].startswith("VERIFICATION_"):
+            info["evidence"] = runtime.current_evidence(folder, Path.cwd())
+            if info["evidence"] != "current":
+                info.update(state="REVERIFY", next="Check effects and rerun applicable tests before reuse")
+        print(json.dumps(info))
         return 0
     if args.command in ("t3-prepare", "orca-prepare"):
         return t3_prepare(args)
@@ -800,7 +820,8 @@ def main():
         print(json.dumps(LEVELS))
     elif args.command == "self-test":
         import unittest
-        tests = Path(__file__).resolve().parents[3] / "tests"
+        base = Path(__file__).resolve().parent.parent
+        tests = base / "tests" if (base / "modules").is_dir() else base.parents[1] / "tests"
         suite = unittest.defaultTestLoader.discover(str(tests),pattern="test_council.py")
         return int(not unittest.TextTestRunner().run(suite).wasSuccessful())
     elif args.command == "recheck":

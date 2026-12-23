@@ -1,6 +1,6 @@
 ---
 name: dev-council
-description: Use when explicitly requested via dev-council or My Dev Skills for configuring multi-model setup, when coordinating multi-model delivery, during multi-model council reviews, or for switching council models (사용자가 dev-council 또는 My Dev Skills를 명시해 총괄·모델 설정·다중 모델 검토를 요청할 때만 호출). Do NOT trigger automatically for single-skill coding, standalone reviews, session handoffs, or concept questions.
+description: Use when the user explicitly invokes dev-council or My Dev Skills. Do NOT trigger automatically. 명시 호출 시 질문·조사·기획·개발·수정·검토·인계·배포를 총괄한다.
 ---
 
 # dev-council — 개발 총괄 및 다중 모델 검토
@@ -12,13 +12,15 @@ description: Use when explicitly requested via dev-council or My Dev Skills for 
 ## Input & Output Contract
 
 - **Inputs:** 사용자 요청, 작업 트리, 로컬 설정(`settings.py show`) 또는 T3 활성 공급자(`orchestrator_capabilities`).
-- **Outputs:** 단계별 산출물(`SPEC.md`, 코드·시험, 검토 판정서, 인계 문서)과 최종 보고서.
+- **Outputs:** 요청한 결과부터 답한다. [작업별 완료 기준](references/workflow.md)에 맞는 산출물만 만든다.
 - **Output Format:** 규모별 예산(Small ≤15줄 / Medium ≤60줄 / Large ≤100줄)과 [감사 푸터 양식](assets/audit-footer-template.md). 긴 산출물은 파일 저장 후 경로·핵심 표만 반환.
 
 ## Workflow
 
+단순 인용·대상 언급만으로 시작하지 않는다. 사용 금지를 지킨다. 명시 호출 후에는 최신 제한을 우선하고, 복합 요청은 허용된 작업별로 나눈다.
+
 ### 1. 최초 4단계 모델 설정
-`settings.py show`로 설정을 확인한다. 저장값은 변경 요청 시에만 수정한다. 설정이 없으면 임의 추천 없이 4단계를 순서대로 묻는다. 사용자 결정 질문(초기 설정·범위 조정)은 선택지와 쉬운 한 줄 설명을 일반 채팅에 먼저 간결하게 올린 뒤 질문 창에는 짧은 선택 라벨만 띄운다(약어 단독·내용 중복 금지, 도구 미지원 시 채팅만 사용).
+위험을 먼저 판단한다. 단순 설명은 설정·검토 없이 답한다. 설정 조회·위임 시 `settings.py show`로 확인하고 변경 요청 시에만 저장한다. 설정이 필요하고 저장값이 없으면 임의 추천 없이 4단계를 순서대로 묻는다. 사용자 결정 질문(초기 설정·범위 조정)은 선택지와 쉬운 한 줄 설명을 일반 채팅에 먼저 간결하게 올린 뒤 질문 창에는 짧은 선택 라벨만 띄운다(약어 단독·내용 중복 금지, 도구 미지원 시 채팅만 사용).
 1. "단일 모델과 다중 모델 중 어느 방식으로 사용할까요?"만 묻고 답을 기다린다.
 2. 메인을 지정하고 다중이면 서로 다른 기반 모델로 서브 1·2를 선택받는다(중복 시 재선택).
    - Orca: 워커 서버에서 지원하는 모델과 강도를 확인한다.
@@ -28,7 +30,7 @@ description: Use when explicitly requested via dev-council or My Dev Skills for 
 4. 검토 강도(`auto`/`light`/`standard`/`strict`), 병렬 여부, 저장·일회성을 확정한다. [설정 형식](references/presets.md) 참고.
 
 ### 2. 워커 라우팅 및 구현
-- [의도 확인과 완료 기준](references/intent.md)을 적용해 필요한 워커만 로드한다: 명세 `skills/reverse-spec`, 구현·검증 `skills/build-verify`, 기존 변경·이식 `skills/evolve-maintain`, 독립 검토 `skills/independent-review`, 인계·재개 `skills/project-memory`, 반복 오류 평가 `skills/self-improvement`.
+- [의도와 완료 기준](references/intent.md), [상황별 실행](references/workflow.md)을 따른다. 필요한 모듈만 읽는다. 일반판은 형제 폴더의 SKILL.md, 단독판은 상대 경로의 guide.md를 사용한다.
 - 검토·설계 전용 요청에서는 제품 코드를 수정하지 않는다.
 - 분산 구현은 메인이 공통 계약과 배타적 파일 범위를 먼저 고정하고 독립 작업만 별도 작업본에 병렬 배정한다(리뷰 CLI 구현 금지).
 
@@ -37,11 +39,20 @@ description: Use when explicitly requested via dev-council or My Dev Skills for 
 - **호스트 대조:** `inheritedProviderInstanceId`·`inheritedModel`이 지정 메인과 다르면 메인 인계를 우선한다. 명시 승인 시에만 현 호스트가 조율하며, 이때도 구현 메인은 지정 모델에 위임한다.
 - **Orca 조율 세션:** [Orca 절차](references/orca.md)로 설정·검토한다.
 - **T3 절차:** [검토 실행 절차](references/council-protocol.md)에 따라 `t3-prepare` → `t3-record` → Strict 통과 시 `t3-recheck-prepare` → `t3-recheck-record`를 수행한다.
-  - 호스트는 좌석에서 제외하고 메인부터 매번 새 `delegate_task`로 위임한다.
-  - `interactionMode="default"`, 단일 Git은 `worktree`, 비 Git·멀티레포는 `shared` + 전후 스냅샷 비교.
-  - 모델이 표시한 옵션만 전달한다(지원 시 `ultracode=false`·`fastMode=false`로 상속 차단). 폴링 없이 `next`를 기다린다.
-  - 근거 등급은 `evidence="host-attested"`로 보고하며 제출 기록과 독립 관측 사실을 구분한다.
+  - 호스트를 제외하고 매번 새 `delegate_task`를 사용한다. 격리·옵션·기록 규칙은 위 절차에서 확인한다.
 - **CLI 절차:** `council.py run`/`recheck` 종료 코드(`0` 통과, `1` 반려, `2` 오류, `3` 2차 대기)에 따라 처리한다.
+
+### 4. 완료 판단
+1. 요구별 기대 결과와 금지 조건을 실행 기록에 대조한다.
+2. 재개 시 후보와 증거가 유효한지 확인한다.
+3. 다음 상태를 구분한다.
+
+| 신호 | 처리 |
+|---|---|
+| 작업표 작성 완료 | 검토 자료 확인 |
+| 시험 통과 | 사용자 시나리오와 비교 |
+| 검증 미상 | 부족한 근거 명시 |
+| 검토 반려 | 원인과 재현 절차 기록 |
 
 ## Decision Matrix & Output Budget
 
@@ -56,16 +67,14 @@ description: Use when explicitly requested via dev-council or My Dev Skills for 
 
 ## Examples
 
-### Good Example — 준비·기록·5항목 감사 푸터
+### Good Example
+T3 결과 제출은 [기록 JSON 예시](references/council-protocol.md)를 따른다.
 
 ```bash
-py -3 -X utf8 -B skills/dev-council/scripts/settings.py show
-py -3 -X utf8 -B skills/dev-council/scripts/council.py t3-prepare --stage build-verify --packet review.txt --level strict
+py -3 -X utf8 -B scripts/settings.py show
+py -3 -X utf8 -B scripts/council.py t3-prepare --stage build-verify --packet review.txt --level strict
 ```
 
-```json
-{"host_thread_id":"HOST","child_thread_id":"CHILD","requested_model":"MODEL_ID","observed_model":null,"requested_options":{"reasoningEffort":"high"},"observed_options":null,"text":"근거\nNONCE: N\nSHA256: D\nVERDICT: PASS","isolation":"shared","status":"completed","git_before":"S","git_after":"S"}
-```
 
 ```markdown
 - 수행자·모델: 호스트(조율) / 좌석 0~2 독립 모델 | 세션 수: 1차 3 + 2차 2
@@ -82,7 +91,7 @@ py -3 -X utf8 -B skills/dev-council/scripts/council.py t3-prepare --stage build-
 
 - **T3 `worktree` 실패 (비 Git·멀티레포):** `isolation="shared"`로 전환하고 `git_before`·`git_after` 스냅샷 일치를 기록한다.
 - **로컬 CLI 미설치·미지원:** 첫 검토 전 중단(종료 코드 2)한다. 설치 후 `council.py detect`로 확인하거나 T3 경로(`setup --catalog-mode t3`)를 사용한다.
-- **토큰·사용량 한도 소진:** 임의 모델 대체를 금지하고 skills/project-memory로 지문과 재개 위치를 저장한 뒤 사용자 결정에 따라 교체한다.
+- **토큰·사용량 한도 소진:** 임의 모델 대체를 금지하고 인계 모듈로 지문과 재개 위치를 저장한 뒤 사용자 결정에 따라 교체한다.
 
 ## Pre-Return Checklist
 

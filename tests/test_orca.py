@@ -27,6 +27,8 @@ class OrcaTests(unittest.TestCase):
 
     def prepare(self, saved=False):
         options = [] if saved else ["--config-stdin"]
+        if self.config["level"] == "light":
+            options.extend(["--confirmed-lower", "--level", "light"])
         self.plan = json.loads(self.call("orca-prepare", "--stage", "build-verify", "--packet",
                                          "packet", *options, data=None if saved else self.config))
         self.run_dir = self.plan["run_dir"]

@@ -1,8 +1,27 @@
 # My Dev Skills
 
-[![버전](https://img.shields.io/badge/version-1.3.0-blue)](VERSION) [![Python](https://img.shields.io/badge/Python-3.11%2B-green)](https://www.python.org/)
+[![버전](https://img.shields.io/badge/version-2.0.0-blue)](VERSION) [![Python](https://img.shields.io/badge/Python-3.11%2B-green)](https://www.python.org/)
 
-[최신 ZIP 다운로드](https://github.com/ChabAlgo/my-dev-skills/releases/latest/download/my-dev-skills.zip) · [버전별 다운로드](https://github.com/ChabAlgo/my-dev-skills/releases) · [변경 이력](CHANGELOG.md) · [현재 버전](VERSION)
+**`$dev-council`에 원하는 결과와 지켜야 할 조건을 한 번에 알려주세요.** 총괄 에이전트가 필요한 작업을 고르고, 구현 결과를 처음 요청과 대조합니다. 설명만 필요하면 바로 답하고, 복잡한 변경은 여러 에이전트가 독립적으로 검토할 수 있습니다.
+
+[단독판 다운로드](https://github.com/ChabAlgo/my-dev-skills/releases/download/v2.0.0/dev-council.zip) · [전체판 다운로드](https://github.com/ChabAlgo/my-dev-skills/releases/download/v2.0.0/my-dev-skills.zip) · [버전별 릴리스](https://github.com/ChabAlgo/my-dev-skills/releases) · [변경 이력](CHANGELOG.md) · [현재 버전](VERSION)
+
+![dev-council이 사용자 요구와 금지 조건을 확인하고 필요한 모듈을 선택한 뒤 시험과 독립 검토 결과를 원래 요청에 대조하는 흐름](docs/dev-council.svg)
+
+## 어떤 버전을 받으면 되나요?
+
+| 용도 | 선택 | 시작 방법 |
+|---|---|---|
+| 한 가지 이름으로 모든 작업 요청 | **단독판** | ZIP 안의 `dev-council` 폴더를 앱의 스킬 경로에 넣으세요. Codex는 `~/.agents/skills/`, Claude Code는 `~/.claude/skills/`입니다. |
+| 7개 스킬을 개별 호출하거나 기존 설치 갱신 | **전체판** | 압축을 풀고 아래 [설치](#설치) 절차를 따르세요. |
+
+두 버전 중 하나만 설치하세요. 단독판은 여섯 모듈을 내장하며 전체판 설치기로 업데이트하지 않습니다.
+
+## 무엇을 요청할 수 있나요?
+
+- **조사** — `$dev-council 저장이 느려진 원인만 찾아줘. 코드는 수정하지 마.`
+- **구현** — `$dev-council 중복 저장을 막고, 기존 파일 이름이 유지되는지 시험해 줘.`
+- **검토** — `$dev-council 이번 변경에서 누락된 요구사항과 회귀 위험을 찾아줘. 배포는 제외해.`
 
 Codex, Claude Code, Antigravity에서 요구사항 정리부터 구현·검증·유지보수까지 이어가는 개인용 스킬 모음입니다. 프로젝트마다 기존 명세와 테스트를 재사용합니다. Python 3.11 이상이 필요합니다. T3 Code에서는 활성 공급자에 위임할 수 있고, 터미널 단독 실행에는 선택한 CLI 설치와 로그인이 필요합니다. 실제 검토 호출은 각 계정의 사용량을 소비합니다.
 
@@ -43,12 +62,12 @@ Codex, Claude Code, Antigravity에서 요구사항 정리부터 구현·검증·
 
 ## 다운로드
 
-**ZIP** 상단의 최신 ZIP을 받아 장기 보관할 폴더에 압축을 푸세요. PowerShell에서 `Get-FileHash .\my-dev-skills.zip` 결과를 같은 릴리스의 SHA256SUMS.txt와 비교할 수 있습니다. install.py가 있는 폴더에서 설치 명령을 실행하세요.
+**전체판 ZIP** 상단의 전체판 ZIP을 받아 장기 보관할 폴더에 압축을 푸세요. PowerShell에서 `Get-FileHash .\my-dev-skills.zip` 결과를 같은 릴리스의 SHA256SUMS.txt와 비교할 수 있습니다. install.py가 있는 폴더에서 설치 명령을 실행하세요.
 
 **Git** 특정 버전을 받으려면 원하는 릴리스 태그로 복제하세요.
 
 ```sh
-git clone --branch v1.3.0 https://github.com/ChabAlgo/my-dev-skills.git
+git clone --branch v2.0.0 https://github.com/ChabAlgo/my-dev-skills.git
 cd my-dev-skills
 ```
 
@@ -88,7 +107,7 @@ py -3 -X utf8 -B install.py custom "D:\Other\skills" --layout copy
 Git 사용자는 기존 설치와 별도인 새 복제본에서 원하는 태그로 이동하세요.
 
     git fetch --tags
-    git switch --detach v1.3.0
+    git switch --detach v2.0.0
 
 이전 폴더는 보존하고 원하는 태그의 ZIP을 **새 폴더**에 풀어 실행하세요. 아래 예시는 Antigravity용입니다. 앱에 맞게 대상을 변경하세요.
 
@@ -207,3 +226,11 @@ Orca에서 Codex 또는 Claude Code의 기존 설치를 사용합니다. 조율 
 v1.2.0의 작업 계획, 시험 우선 구현, 원인 우선 디버깅, 완료 전 실행 증거, 검토 반영 방식은 [obra/superpowers](https://github.com/obra/superpowers)(MIT, 522986d)를, 검토 관점 배정·지적 병합·심각도 기준·분야별 점검과 스킬 구조 자동 검사는 [wshobson/agents](https://github.com/wshobson/agents)(MIT, ec7a90c)를 참고해 우리 절차에 맞게 다시 썼습니다. 원문을 복사하지 않았으며 앱별 변환기와 플러그인 체계는 포함하지 않았습니다.
 
 [MIT License](LICENSE)
+
+## 단일 스킬로 사용하기
+
+기존 7개 설치를 유지하는 경우에도 `$dev-council` 하나로 요청할 수 있습니다.
+별도 배포본이 필요하면 저장소에서 `py -3 -X utf8 -B tools/build_single.py ../bundle`을 실행하세요.
+생성된 `../bundle/dev-council` 한 폴더에 여섯 보조 모듈과 실행기가 들어갑니다. 기존 dev-council과 같은 앱에 중복 등록하지 마세요.
+빈 스킬 경로에서 사용하고 업데이트는 새 폴더에 빌드하세요. 기존 7종용 install.py 업데이트 대상과 분리합니다.
+실행 예시는 [상황별 안내](skills/dev-council/references/workflow.md)와 [완료 기준](skills/dev-council/references/intent.md)을 참고하세요.

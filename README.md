@@ -1,27 +1,97 @@
-# My Dev Skills
+# dev-council
 
-[![버전](https://img.shields.io/badge/version-2.0.0-blue)](VERSION) [![Python](https://img.shields.io/badge/Python-3.11%2B-green)](https://www.python.org/)
+**한 번의 요청으로 설계부터 코드 검증까지.** 원하는 결과와 반드시 지킬 조건을 알려 주세요. 총괄 에이전트가 여섯 전문 모듈 중 필요한 절차를 골라 작업하고, 마지막에는 각 조건을 어떻게 확인했는지 보고합니다.
 
-**`$dev-council`에 원하는 결과와 지켜야 할 조건을 한 번에 알려주세요.** 총괄 에이전트가 필요한 작업을 고르고, 구현 결과를 처음 요청과 대조합니다. 설명만 필요하면 바로 답하고, 복잡한 변경은 여러 에이전트가 독립적으로 검토할 수 있습니다.
+[![버전](https://img.shields.io/badge/version-2.0.0-blue)](VERSION) ![Python](https://img.shields.io/badge/Python-3.11%2B-3875ae) · [빠른 설치](#빠른-설치) · [작업 순서](#작업-순서) · [다운로드](https://github.com/ChabAlgo/my-dev-skills/releases/tag/v2.0.0) · [변경 이력](CHANGELOG.md)
 
-[단독판 다운로드](https://github.com/ChabAlgo/my-dev-skills/releases/download/v2.0.0/dev-council.zip) · [전체판 다운로드](https://github.com/ChabAlgo/my-dev-skills/releases/download/v2.0.0/my-dev-skills.zip) · [버전별 릴리스](https://github.com/ChabAlgo/my-dev-skills/releases) · [변경 이력](CHANGELOG.md) · [현재 버전](VERSION)
+![예시 요청을 요구사항과 검증 결과로 연결하는 dev-council](docs/dev-council.svg)
 
-![dev-council이 사용자 요구와 금지 조건을 확인하고 필요한 모듈을 선택한 뒤 시험과 독립 검토 결과를 원래 요청에 대조하는 흐름](docs/dev-council.svg)
+## 빠른 설치
 
-## 어떤 버전을 받으면 되나요?
+**가장 쉬운 방법은 아래 한 줄을 코딩 에이전트에 붙여넣는 것입니다.** 파일과 터미널을 사용할 수 있는 Codex 기준입니다. Claude Code는 `codex`를 `claude`로, Antigravity는 `antigravity`로 바꾸세요.
 
-| 용도 | 선택 | 시작 방법 |
-|---|---|---|
-| 한 가지 이름으로 모든 작업 요청 | **단독판** | ZIP 안의 `dev-council` 폴더를 앱의 스킬 경로에 넣으세요. Codex는 `~/.agents/skills/`, Claude Code는 `~/.claude/skills/`입니다. |
-| 7개 스킬을 개별 호출하거나 기존 설치 갱신 | **전체판** | 압축을 풀고 아래 [설치](#설치) 절차를 따르세요. |
+```text
+https://github.com/ChabAlgo/my-dev-skills.git 의 v2.0.0 태그를 내 홈 아래 새 폴더에 복제하고 Python 3.11 이상으로 install.py codex 실행 후 install.py codex --verify까지 해줘. 기존 설치가 있으면 덮어쓰지 말고 상태만 알려줘.
+```
 
-두 버전 중 하나만 설치하세요. 단독판은 여섯 모듈을 내장하며 전체판 설치기로 업데이트하지 않습니다.
+**직접 설치** · Git과 Python 3.11 이상이 있다면 아래 블록을 한 번에 복사하세요. 전체판을 설치해도 평소에는 `$dev-council` 하나만 호출하면 됩니다.
 
-## 무엇을 요청할 수 있나요?
+#### Windows PowerShell
 
-- **조사** — `$dev-council 저장이 느려진 원인만 찾아줘. 코드는 수정하지 마.`
-- **구현** — `$dev-council 중복 저장을 막고, 기존 파일 이름이 유지되는지 시험해 줘.`
-- **검토** — `$dev-council 이번 변경에서 누락된 요구사항과 회귀 위험을 찾아줘. 배포는 제외해.`
+```powershell
+$dir = Join-Path $HOME 'my-dev-skills-2.0.0'
+git clone --depth 1 --branch v2.0.0 https://github.com/ChabAlgo/my-dev-skills.git "$dir"
+if ($LASTEXITCODE -eq 0) { py -3 -X utf8 -B "$dir/install.py" codex }
+```
+
+<details>
+<summary>macOS · Linux 터미널</summary>
+
+```sh
+dir="$HOME/my-dev-skills-2.0.0"
+git clone --depth 1 --branch v2.0.0 https://github.com/ChabAlgo/my-dev-skills.git "$dir" &&
+  python3 -X utf8 -B "$dir/install.py" codex
+```
+
+</details>
+
+설치한 폴더는 그대로 두세요. 앱에서 스킬 목록을 새로 읽은 뒤 아래 요청으로 시작하세요. 모델을 선택하는 첫 설정은 검토가 필요할 때 진행됩니다.
+
+```text
+$dev-council 현재 프로젝트에서 사용자가 처음 실행하는 경로와 시험 방법을 찾아줘. 파일은 수정하지 마.
+```
+
+이미 설치했다면 [업데이트 안내](#업데이트와-이전-버전-복원)를 확인하세요. Git 없이 받으려면 [단독판 ZIP](https://github.com/ChabAlgo/my-dev-skills/releases/download/v2.0.0/dev-council.zip) 또는 [전체판 ZIP](https://github.com/ChabAlgo/my-dev-skills/releases/download/v2.0.0/my-dev-skills.zip) 중 하나만 선택하세요.
+
+## 어디에 강한가요?
+
+| 개발 중 자주 생기는 문제 | dev-council의 처리 방식 |
+|---|---|
+| 원하는 기능을 아직 말로 정리하기 어렵다 | 기존 코드와 문서를 먼저 확인하고, 결정이 필요한 질문을 한 번에 최대 3개까지 장단점·추천안과 함께 제시합니다. |
+| 새 기능 때문에 기존 동작이 바뀐다 | 바꿀 동작과 유지할 동작을 따로 적고 양쪽의 시험 결과를 확인합니다. |
+| 작은 수정에도 검토 비용이 커진다 | 설명은 바로 답합니다. 위험에 따라 검토 강도를 조정하고 엄격 검토는 3인 검토와 2인 교차 확인을 거칩니다. |
+| 시험 통과가 실제 요구 충족을 보장하지 않는다 | 요구별로 시험 입력과 실제 결과를 대조하고, 미실행·누락·변경 후 오래된 근거를 구분합니다. |
+| 작업이 중간에 끊겼다 | 이전 기록과 현재 변경 상태를 대조해 다시 확인할 범위를 정합니다. |
+
+## 작업 순서
+
+```mermaid
+flowchart TD
+    A["요청 · 지켜야 할 조건"] --> B{"원하는 결과는?"}
+    B -->|설명 또는 조사| C["근거와 한계만 답변"]
+    B -->|검토만| D["코드 변경 없이 지적과 판정"]
+    B -->|설계 또는 구현| E{"중요한 결정이 남았나?"}
+    E -->|예| F["대안과 장단점 비교 · 사용자 결정"]
+    E -->|아니요| G["검수 기준 확정"]
+    F --> G
+    G -->|설계만| H["명세와 검증 계획 전달"]
+    G -->|구현 요청| I["구현 · 회귀 시험"]
+    I --> J["위험도에 맞춰 독립 검토"]
+    J --> K{"요구와 실행 근거 일치?"}
+    K -->|결함| I
+    K -->|확인 불가| L["미검증 범위와 이유 보고"]
+    K -->|예| M["변경 내용과 검증 결과 전달"]
+    classDef decision fill:#113452,stroke:#61cbb9,color:#ffffff
+    class B,E,K decision
+```
+
+배포는 요청한 경우에만 진행합니다. 같은 단계가 두 번 연속 반려되면 자동 반복을 멈추고 범위를 다시 정합니다.
+
+## 이렇게 요청하세요
+
+**브레인스토밍** · 구현 전에 방향부터 고르기
+
+> $dev-council 검사 기록 검색 기능을 기획 중이야. 가능한 설계 3가지를 비교하고 추천해 줘. 내가 고르기 전에는 코드를 수정하지 마.
+
+**심층 인터뷰** · 가정과 예외 상황 점검하기
+
+> $dev-council 오프라인 저장 계획에서 빠진 결정을 찾아줘. 내 답에 따라 다음 질문을 정하고, 중복 저장과 복구 실패까지 확인해 줘.
+
+**수정과 검증** · 동작을 보존하면서 개선하기
+
+> $dev-council 중복 저장을 재현해서 고쳐 줘. 기존 파일 이름은 유지하고 수정 전후 시험 결과를 보여줘. 배포는 제외해.
+
+## 상세 가이드
 
 Codex, Claude Code, Antigravity에서 요구사항 정리부터 구현·검증·유지보수까지 이어가는 개인용 스킬 모음입니다. 프로젝트마다 기존 명세와 테스트를 재사용합니다. Python 3.11 이상이 필요합니다. T3 Code에서는 활성 공급자에 위임할 수 있고, 터미널 단독 실행에는 선택한 CLI 설치와 로그인이 필요합니다. 실제 검토 호출은 각 계정의 사용량을 소비합니다.
 
@@ -34,6 +104,9 @@ Codex, Claude Code, Antigravity에서 요구사항 정리부터 구현·검증·
 | 변경 사항 독립 검토 | independent-review |
 | 다음 세션에 결정과 남은 작업 전달 | project-memory |
 | 반복 오류의 개선안 비교 | self-improvement |
+
+<details>
+<summary>실행 환경 · 검증 도구 · 요청 작성법</summary>
 
 ## 실행 도구
 
@@ -59,6 +132,11 @@ Codex, Claude Code, Antigravity에서 요구사항 정리부터 구현·검증·
 | 실시간 확인 | 호스트에서 하위 작업 진행과 완료 알림 확인 | 터미널에서 실행 폴더와 최종 판정 확인 |
 | 격리 | 단일 Git은 worktree, 그 외 shared와 전후 스냅샷 | 임시 폴더와 매번 새 프로세스, 공급자별 도구 제한 |
 | 검증 근거 | 호스트가 제출한 기록(host-attested) | CLI 실행 이벤트와 제공되는 세션 기록 |
+
+</details>
+
+<details>
+<summary>전체판 수동 설치 · 앱별 경로</summary>
 
 ## 다운로드
 
@@ -102,7 +180,13 @@ py -3 -X utf8 -B install.py custom "D:\Other\skills" --layout copy
 
 설치는 정션 또는 심볼릭 링크를 사용합니다. 설치 원본 폴더를 유지하고 앱에서 새 세션을 여세요.
 
+</details>
+
 ## 업데이트와 이전 버전 복원
+
+<details>
+<summary>기존 설치 확인 · 업데이트 · 복구 명령</summary>
+
 
 Git 사용자는 기존 설치와 별도인 새 복제본에서 원하는 태그로 이동하세요.
 
@@ -129,6 +213,11 @@ Git 사용자는 기존 설치와 별도인 새 복제본에서 원하는 태그
     py -3 -X utf8 -B install.py antigravity --verify
 
 복원 시에는 새 설치 항목을 별도로 옮기고 이전 원본과 백업 항목을 각각 원래 경로로 되돌리세요.
+
+</details>
+
+<details>
+<summary>T3 · 모델 설정 · 터미널 · 문제 해결</summary>
 
 ## T3에서 사용하기
 
@@ -177,6 +266,11 @@ Codex에서 `$dev-council`, Claude Code와 Antigravity에서 `/dev-council`을 �
 
 Windows에서는 .cmd와 .ps1 실행 래퍼를 지원하지 않습니다. 네이티브 .exe의 절대 경로를 사용하세요. 예를 들어 PowerShell에서 `$env:CODEX_CLI_PATH = 'C:\Tools\codex.exe'`를 지정하거나 providers.json에 `{"codex":"C:/Tools/codex.exe"}`를 저장하세요. JSON 오류가 나면 큰따옴표와 경로 구분자를 확인하세요. 로컬 실행 파일이 없으면 T3에서 `setup --catalog-mode t3 --stdin`과 `save-t3-targets --stdin`으로 설정합니다. T3에서는 로컬 모델 목록을 조회하지 않습니다.
 
+</details>
+
+<details>
+<summary>독립 검토 · CLI · Orca · T3 Code</summary>
+
 ## 독립 검토
 
 ### CLI
@@ -210,6 +304,8 @@ Orca에서 Codex 또는 Claude Code의 기존 설치를 사용합니다. 조율 
 
 호스트가 `council.py t3-prepare`로 받은 각 좌석의 prompt와 target을 새 작업에 전달하고 `t3-record`로 응답을 기록합니다. RECORDED는 일부 좌석만 완료된 상태입니다. Strict 1차 통과 후 `t3-recheck-prepare`와 `t3-recheck-record`로 두 명이 다시 검토합니다. 호스트는 검토 인원에서 제외합니다. 검토본이 크면 각 좌석의 file_prompt로 좌석 전용 폴더의 검토본 파일을 읽게 할 수 있고, 기록할 때 파일 해시를 다시 확인합니다. [입력 JSON과 전체 명령](skills/dev-council/references/council-protocol.md)을 참고하세요. 실제 모델을 관측하지 못한 경우에는 그 한계를 보고합니다.
 
+</details>
+
 ## 스킬 구성 및 검증
 
 [총괄](skills/dev-council/SKILL.md) · [설계](skills/reverse-spec/SKILL.md) · [구현](skills/build-verify/SKILL.md) · [유지보수](skills/evolve-maintain/SKILL.md) · [검토](skills/independent-review/SKILL.md) · [인계](skills/project-memory/SKILL.md) · [개선](skills/self-improvement/SKILL.md)
@@ -228,6 +324,8 @@ v1.2.0의 작업 계획, 시험 우선 구현, 원인 우선 디버깅, 완료 �
 [MIT License](LICENSE)
 
 ## 단일 스킬로 사용하기
+
+단독판 ZIP은 안에 든 `dev-council` 폴더를 Codex의 `~/.agents/skills/` 또는 Claude Code의 `~/.claude/skills/`에 넣으세요. 같은 이름의 기존 폴더를 덮어쓰지 마세요.
 
 기존 7개 설치를 유지하는 경우에도 `$dev-council` 하나로 요청할 수 있습니다.
 별도 배포본이 필요하면 저장소에서 `py -3 -X utf8 -B tools/build_single.py ../bundle`을 실행하세요.

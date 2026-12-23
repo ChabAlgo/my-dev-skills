@@ -1,49 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="530" viewBox="0 0 1120 530" role="img" aria-labelledby="title desc">
-<title id="title">dev-council 작업 흐름</title>
-<desc id="desc">사용자의 목표와 제한을 확인하고 필요한 모듈을 선택합니다. 시험과 검토 후에 요구사항을 다시 확인합니다.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="460" viewBox="0 0 1120 460" role="img" aria-labelledby="title">
+<title id="title">dev-council · 중복 저장 수정 요청을 두 가지 검수 조건으로 나누는 예시</title>
 <defs>
-  <linearGradient id="sky" x2="1" y2=".6"><stop stop-color="#101d36"/><stop offset="1" stop-color="#0b2831"/></linearGradient>
-  <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#9cdbe3" opacity=".12"/></pattern>
+<linearGradient id="bg" x2="1" y2=".5"><stop stop-color="#101629"/><stop offset="1" stop-color="#102e3a"/></linearGradient>
+<pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#7acbdf" opacity=".16"/></pattern>
 </defs>
-<rect width="1120" height="530" rx="24" fill="url(#sky)"/>
-<rect width="1120" height="530" rx="24" fill="url(#grid)"/>
-<g font-family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif" fill="#f7fbff">
-<g transform="translate(49 43)" fill="none" stroke="#5ce3c4" stroke-width="4">
-  <path d="M8 36 25 6 42 36Z"/><g fill="#143444"><circle cx="8" cy="36" r="6"/><circle cx="25" cy="6" r="6"/><circle cx="42" cy="36" r="6"/></g>
-</g>
-<text x="116" y="80" font-size="46" font-weight="700">dev-council</text>
-<text x="1072" y="73" text-anchor="end" font-size="23" fill="#94efda">한 번의 요청 · 6개 전문 모듈</text>
-<path d="M48 115H1072" stroke="#385163"/>
-<text x="48" y="170" font-weight="700" font-size="32">“중복 저장은 막고, 기존 파일 이름은 유지해 줘.”</text>
-<g transform="translate(48 213)">
-<rect width="235" height="176" rx="16" fill="#152f43" stroke="#3d596d"/>
-<text x="20" y="37" font-size="19" font-weight="700" fill="#a4c4ff">01</text>
-<text x="20" y="78" font-size="28" font-weight="700">요구 확인</text>
-<text x="20" y="118" fill="#d2e2ee" font-size="21">막을 동작과<tspan x="20" dy="30">유지할 동작 구분</tspan></text>
-</g>
-<path d="M292 294l7 7-7 7" stroke="#8cdace" stroke-width="3" fill="none"/>
-<g transform="translate(311 213)">
-<rect width="235" height="176" rx="16" fill="#152f43" stroke="#3d596d"/>
-<text x="20" y="37" font-size="19" font-weight="700" fill="#a4c4ff">02</text>
-<text x="20" y="78" font-size="28" font-weight="700">작업 선택</text>
-<text x="20" y="118" fill="#d2e2ee" font-size="21">기존 동작 조사 후<tspan x="20" dy="30">필요한 부분 수정</tspan></text>
-</g>
-<path d="M555 294l7 7-7 7" stroke="#8cdace" stroke-width="3" fill="none"/>
-<g transform="translate(574 213)">
-<rect width="235" height="176" rx="16" fill="#152f43" stroke="#3d596d"/>
-<text x="20" y="37" font-size="19" font-weight="700" fill="#68e4ca">03</text>
-<text x="20" y="78" font-size="28" font-weight="700">검증·검토</text>
-<text x="20" y="118" fill="#d2e2ee" font-size="21">두 조건을 시험하고<tspan x="20" dy="30">위험도에 따라 검토</tspan></text>
-</g>
-<path d="M818 294l7 7-7 7" stroke="#8cdace" stroke-width="3" fill="none"/>
-<g transform="translate(837 213)">
-<rect width="235" height="176" rx="16" fill="#152f43" stroke="#3d596d"/>
-<text x="20" y="37" font-size="19" font-weight="700" fill="#68e4ca">04</text>
-<text x="20" y="78" font-size="28" font-weight="700">결과 대조</text>
-<text x="20" y="118" fill="#d2e2ee" font-size="21">조건별 결과와<tspan x="20" dy="30">미확인 사항 보고</tspan></text>
-</g>
-
-<path d="M956 390v30H428v-27m-7 8 7-8 7 8" fill="none" stroke="#70d7c7" stroke-width="2.5"/>
-<text x="692" y="450" text-anchor="middle" font-size="20" fill="#86ebd3">조건을 충족하지 못하면 해당 작업만 다시 확인</text>
-<text x="48" y="498" font-size="20" fill="#bed5e7">전문 모듈　 요구사항 정리　 /　 구현·시험　 /　 유지보수　 /　 독립 검토　 /　 인계　 /　 반복 개선</text>
+<rect width="1120" height="460" rx="22" fill="url(#bg)"/><rect width="1120" height="460" rx="22" fill="url(#dots)"/>
+<g font-family="Malgun Gothic,Apple SD Gothic Neo,Noto Sans KR,sans-serif" fill="#f8faff">
+<text x="48" y="63" font-size="23" font-weight="700" fill="#6fead0">$ dev-council</text>
+<text x="1072" y="62" font-size="18" text-anchor="end" fill="#a7c5d6" letter-spacing="3">WORKFLOW  /  01</text>
+<text x="48" y="130" font-size="36" font-weight="700">“중복 저장은 막고, 파일 이름은 그대로 유지해 줘.”</text>
+<g stroke="#6fead0" stroke-width="3" fill="none"><path d="M398 292H472Q500 292 500 264V249Q500 229 520 229H567M500 269V342Q500 362 520 362H567"/><path d="M555 221l10 8-10 8m0 117 10 8-10 8"/></g>
+<rect x="48" y="186" width="354" height="212" rx="18" fill="#202d48" stroke="#485a80"/>
+<text x="78" y="231" font-size="21" fill="#a7beff">총괄 에이전트</text>
+<text x="78" y="289" font-weight="700" font-size="31">요구사항 분리</text>
+<text x="78" y="335" font-size="22" fill="#c5d3e7">수정할 문제와 유지할 동작을</text>
+<text x="78" y="369" font-size="22" fill="#c5d3e7">각각 시험합니다.</text>
+<rect x="580" y="174" width="492" height="111" rx="16" fill="#123d47" stroke="#377378"/>
+<circle cx="616" cy="208" r="10" fill="none" stroke="#6fead0" stroke-width="2"/>
+<text x="642" y="216" font-size="22" font-weight="700" fill="#6fead0">변경 조건</text>
+<text x="606" y="258" font-size="24">두 번 눌러도 파일은 한 개만 생성</text>
+<rect x="580" y="307" width="492" height="111" rx="16" fill="#123d47" stroke="#377378"/>
+<circle cx="616" cy="341" r="10" fill="none" stroke="#6fead0" stroke-width="2"/>
+<text x="642" y="349" font-size="22" font-weight="700" fill="#6fead0">보존 조건</text>
+<text x="606" y="391" font-size="24">같은 입력이면 기존 파일 이름 유지</text>
 </g></svg>

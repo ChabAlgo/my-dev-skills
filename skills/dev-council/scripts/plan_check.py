@@ -36,6 +36,11 @@ def budget(plan):
         pause.append("change-strategy")
     if any(h.get("effect") == "unknown" for h in history):
         pause.append("reconcile-effect")
+    if plan.get("track_retries") is True:
+        retries = [entry.get("retry") for entry in history]
+        if any(v is not None and (type(v) is not int or v < 0) for v in retries):
+            raise ValueError("Invalid retry count")
+        totals["retry"] = None if None in retries else sum(retries)
     return totals, pause
 
 

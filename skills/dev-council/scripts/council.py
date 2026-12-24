@@ -96,6 +96,18 @@ def review_scope(config, args):
     return (*compute_seats(config, args.stage, selected), {"triage": info})
 
 
+def new_run(args):
+    root = (args.out or settings.home() / "runs").resolve()
+    key = getattr(args, "request_id", None)
+    if key is not None and not key.strip():
+        raise ValueError("Empty request ID")
+    # Atomic reservation across processes. Never interpret a replay as PASS.
+    name = uuid.uuid4().hex if key is None else "req-" + digest(key.encode())
+    folder = root / name
+    folder.mkdir(parents=True, mode=0o700)
+    return folder
+
+
 def round_one(args):
     config = settings.load()
     if not config:
@@ -107,9 +119,7 @@ def round_one(args):
     data = source.read_bytes()
     if not data.decode("utf-8-sig").strip():
         raise ValueError("빈 검토 자료")
-    root = args.out or settings.home() / "runs"
-    folder = root.resolve() / uuid.uuid4().hex
-    folder.mkdir(parents=True, mode=0o700)
+    folder = new_run(args)
     print(folder, flush=True)
     plan = dict(stage=args.stage, level=level, members=seats, parallel=config["parallel"],
                 source=str(source), sha256=digest(data), **scope)
@@ -192,6 +202,17 @@ def recheck(args):
     final = folder / "round2"
     if final.exists():
         raise ValueError("이미 재검토된 후보입니다.")
+    marker = folder / ".recheck-claimed"
+    marker.touch(exist_ok=False)
+    try:
+        if final.exists():
+            raise ValueError("Already reviewed")
+        return finish_recheck(folder, final, combined, plan, config, args, initial, hashes, summary)
+    finally:
+        marker.unlink()
+
+
+def finish_recheck(folder, final, combined, plan, config, args, initial, hashes, summary):
     target = folder / ("attempt-" + uuid.uuid4().hex)
     target.mkdir()
     (target / "packet.txt").write_bytes(combined)
@@ -301,8 +322,7 @@ def t3_prepare(args):
     seats = [dict(index=i, role=ROLES[i], nonce=uuid.uuid4().hex,
                   target=targets[0 if config["mode"] == "single" else i])
              for i in range(len(members))]
-    folder = (args.out or settings.home() / "runs").resolve() / uuid.uuid4().hex
-    folder.mkdir(parents=True, mode=0o700)
+    folder = new_run(args)
     (folder / ".dev-council-worker").touch(exist_ok=False)
     plan = dict(backend=backend, evidence="host-attested", config_snapshot=config,
                 stage=args.stage, level=level, parallel=config["parallel"], seats=seats,
@@ -631,6 +651,28 @@ def record_locked(folder, second, index, record, pending):
     return finish()
 
 
+def claim(args):
+    folder = args.run_dir.resolve(strict=True)
+    lock = settings.home() / "t3-threads.lock"
+    token = acquire_lock(lock)
+    try:
+        if (folder / ".audit-pending").exists():
+            raise ValueError("Unfinished audit")
+        plan = current_plan(folder, args.recheck)
+        if not any(s["index"] == args.seat for s in plan["seats"]):
+            raise ValueError("Invalid seat")
+        base = folder / "round2" if args.recheck else folder
+        report = report_path(base, args.seat)
+        result = base / ("result.json" if args.recheck else "round1.json")
+        if any(p.exists() or p.with_suffix(".sha256").exists() for p in (report, result)):
+            raise FileExistsError("Already recorded")
+        (base / f".claimed-{args.seat}").touch(exist_ok=False)
+    finally:
+        release_lock(lock, token)
+    print("CLAIMED")
+    return 0
+
+
 def t3_record(args):
     folder = args.run_dir.resolve(strict=True)
     if not ((folder / "plan.json").is_file() and (folder / ".dev-council-worker").is_file()):
@@ -711,6 +753,7 @@ def run_status(folder):
             if not missing:
                 return restart
             return dict(info, state="PENDING", missing_seats=missing,
+                        claimed_seats=[i for i in missing if (base / f".claimed-{i}").exists()],
                         next=plan["backend"] + ("-recheck-record" if second else "-record"))
         result = checked(path)
         check_files(base, result["hashes"])
@@ -730,6 +773,8 @@ def run_status(folder):
                 or result["passed"] != all(r["pass"] for r in reports)):
             raise ValueError("Round mismatch")
         second = (folder / "round2").exists()
+        if not second and (folder / ".recheck-claimed").exists():
+            return dict(info, state="INCOMPLETE", next="Check active recheck before starting a new run")
         if second:
             final = folder / "round2"
             if not result["passed"] or plan["level"] != "strict":
@@ -761,6 +806,10 @@ def main():
     sub.add_argument("--diff", type=Path)
     sub.add_argument("--timeout", type=int, default=480)
     sub.add_argument("argv", nargs=argparse.REMAINDER)
+    sub = subs.add_parser("claim")
+    sub.add_argument("--run-dir", type=Path, required=True)
+    sub.add_argument("--seat", type=int, choices=range(3), required=True)
+    sub.add_argument("--recheck", action="store_true")
     for name in ("status", "resume"):
         subs.add_parser(name).add_argument("--run-dir", type=Path, required=True)
     for command in ("detect","self-test","list-presets"):
@@ -777,6 +826,8 @@ def main():
             sub.add_argument("--run-dir",type=Path,required=True)
             sub.add_argument("--summary",type=Path,required=True)
         else:
+            if command != "prepare":
+                sub.add_argument("--request-id", help="Stable unique review ID within output root")
             if command == "orca-prepare":
                 sub.add_argument("--config-stdin", action="store_true")
             if command == "t3-prepare":
@@ -790,6 +841,8 @@ def main():
             sub.add_argument("--out",type=Path)
     args = parser.parse_args()
     guard()
+    if args.command == "claim":
+        return claim(args)
     if args.command == "inspect":
         print(json.dumps(runtime.inspect_project(args.cwd)))
         return 0

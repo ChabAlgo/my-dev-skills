@@ -77,6 +77,16 @@ flowchart TD
 
 배포는 요청한 경우에만 진행합니다. 같은 단계가 두 번 연속 반려되면 자동 반복을 멈추고 범위를 다시 정합니다.
 
+## 설계가 아직 모호할 때
+
+저장소 개발판에서는 `$dev-council`이 [설계 탐색](skills/reverse-spec/references/discovery.md)을 필요한 경우에만 엽니다. v2.0.0 ZIP과 태그에는 새 질문 계산기가 없습니다. 개발판을 쓰려면 이 저장소의 현재 소스로 단독판을 빌드하세요.
+
+- **브레인스토밍**에서는 다른 접근을 비교하고 추천이 달라지는 조건까지 제시합니다. 화면이나 동선은 예시 그림으로 비교할 수 있습니다.
+- **심층 인터뷰**에서는 앞선 선택으로 결정할 수 있는 질문만 묻습니다. 서버에서 로컬로 변경하면 서버 장애 대책 대신 디스크 부족 정책을 확인합니다. 독립적인 결정은 유지합니다.
+- **구현 전**에는 설계를 다시 보여 주고 중요한 결정이 맞는지 확인합니다. 이미 확정된 작업은 반복 질문 없이 진행합니다.
+
+[Superpowers의 브레인스토밍](https://github.com/obra/superpowers/blob/main/skills/brainstorming/SKILL.md)과 [Matt Pocock의 grilling](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md)을 참고해 기존 인터뷰 절차에 맞게 작성했습니다. 외부 스킬 설치는 필요 없습니다.
+
 ## 이렇게 요청하세요
 
 **브레인스토밍** · 구현 전에 방향부터 고르기

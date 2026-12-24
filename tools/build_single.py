@@ -44,7 +44,7 @@ def build(parent):
         for directory in ("assets", "references"):
             for path in (source / directory).glob("*.md"):
                 files[prefix + directory + "/" + path.name] = path
-    for script in ("council", "council_runtime", "plan_check", "providers", "settings"):
+    for script in ("council", "council_runtime", "plan_check", "decisions", "providers", "settings"):
         files[f"scripts/{script}.py"] = ROOT / "skills/dev-council/scripts" / (script + ".py")
     payload = {}
     for rel, path in files.items():

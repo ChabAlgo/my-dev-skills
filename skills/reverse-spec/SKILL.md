@@ -1,11 +1,13 @@
 ---
 name: reverse-spec
-description: Use proactively when clarifying ambiguous requirements, when creating new feature specs, for drafting change proposals, or during pre-implementation discovery (신규·변경 요구사항 역프롬프트 인터뷰 및 명세 초안 작성). Do NOT use for simple typos, agreed implementations, or legacy impact analysis.
+description: Use proactively when clarifying ambiguous requirements, brainstorming designs or interviewing users (grill-me) (브레인스토밍·심층 인터뷰·명세). Do NOT use for simple typos, agreed implementations, or legacy impact analysis.
 ---
 
 # reverse-spec — 요구사항 구체화 및 명세 작성
 
 모호한 요구를 되돌리기 비싼 결정부터 인터뷰로 좁히고, 구현·검증 가능한 명세 초안(`SPEC.md` 또는 `CHANGE-NNN.md`)을 반환하는 독립 워커다.
+
+충돌 시 모든 추천 규칙보다 우선해 관련 추천·구현을 보류한다. 반례와 손실을 밝히고 우선순위를 묻되 질문 금지 시 미결로 둔다. 충돌이 해소되면 재개한다.
 
 ## Input & Output Contract
 
@@ -19,10 +21,11 @@ description: Use proactively when clarifying ambiguous requirements, when creati
    - 먼저 누가 어떤 상황에서 무엇을 달성해야 하는지, 유지할 동작과 제외 범위를 파악한다. 사용자의 최신 정정과 명시적 제약을 우선한다. 질문 전에 프로젝트 규칙, 기존 명세·ADR, 실제 진입점과 허용된 기존 테스트 실행 결과를 먼저 확인한다.
    - 기존 정본 경로와 문서 체계가 있으면 그대로 재사용한다.
 2. **작업 규모 판정**
+   - 명시한 탐색·심층 인터뷰 또는 중요한 설계 불확실성에는 [설계 탐색](references/discovery.md)을 먼저 적용한다. 이때 아래 규모표는 분량 기준이며 질문 생략보다 명시 요청이 우선한다.
    - [인터뷰 규칙](references/interview-rules.md)에 따라 Small / Medium / Large를 판별한다.
-   - Small(단일 줄·오타·명확한 국소 수정): 되돌리기 어려운 결정이 없고 정보·권한이 충분하면 질문·템플릿·감사 요약 없이 즉시 처리하고 15줄 이내로 보고한다.
+   - 탐색 요청이 없는 Small(단일 줄·오타·명확한 국소 수정): 되돌리기 어려운 결정이 없고 정보·권한이 충분하면 질문·템플릿·감사 요약 없이 즉시 처리하고 15줄 이내로 보고한다.
    - Medium / Large: 불확실하고 되돌리기 비싼 결정(데이터 스키마·계약·보안·판정 로직)부터 한 번에 최대 3개까지 질문한다(질문당 결정 1개, 중복 질문 금지).
-   - **채팅 선게시 + 질문 창 병행:** 질문·선택지(한 줄 장단점·추천)를 **채팅에 먼저 쉬운 한글로 간결히 올린 뒤**, 질문 창에는 클릭용 짧은 라벨만 띄운다(추천안 첫 항목). 드래그 질문과 클릭 선택을 모두 지원하되 원시 JSON이나 장문으로 중복 출력하지 않는다. 도구 미지원 시 채팅만 사용한다. AI 임의 약어(`P1~P4`, `REQ-01` 등)는 쉬운 뜻 없이 단독 쓰지 않으며, '기타' 되묻기 시 확정 없이 설명 후 질문 창을 다시 띄운다.
+   - 질문과 추천 이유·장단점은 채팅에 먼저, 질문 창에는 쉬운 선택 라벨만 표시한다. 상세 형식은 인터뷰 규칙을 따른다.
    - 첫 인터뷰와 합의 전에는 프로젝트 파일을 만들거나 수정하지 않으며, 성급한 전체 추적표 대신 핵심 질문과 4대 구분에 집중한다.
 3. **합의 후 명세 초안 작성**
    - 신규는 [시스템 명세 양식](assets/spec-template.md), 기존 기능 변경은 [변경 명세 양식](assets/change-template.md)을 따른다.

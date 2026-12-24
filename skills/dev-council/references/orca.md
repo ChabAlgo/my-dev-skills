@@ -1,5 +1,7 @@
 # Orca에서 dev-council 사용하기
 
+최초 실행에 고유 `--request-id`를 쓰고 호스트 위임 직전 좌석별 `claim` 성공을 확인한다. [중복 발송 방지](council-protocol.md#중복-발송-방지)를 따른다.
+
 Orca에서 사용하는 Codex 또는 Claude Code에 기존 방식으로 스킬을 설치한다. 조율 세션에서
 `$dev-council Orca로 현재 변경을 검토해줘`라고 요청한다. 아래 명령은 조율 에이전트가 실행한다.
 Windows 예시는 스킬의 scripts 폴더 기준이며, 실제 작업 디렉터리에서는 스크립트와 입력의 절대 경로를 쓴다.

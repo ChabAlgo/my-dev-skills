@@ -38,6 +38,98 @@ class CouncilTests(unittest.TestCase):
         self.assertEqual(council.round_one(self.args), 3)
         self.args.run_dir = next(self.args.out.iterdir())
 
+    def test_request_replay(self):
+        self.args.request_id = 'job-42'
+        self.first()
+        with self.assertRaises(FileExistsError):
+            council.round_one(self.args)
+        self.assertEqual(self.cli.call_count, 3)
+        self.assertEqual(len(list(self.args.out.iterdir())), 1)
+        self.args.request_id = 'job-43'
+        self.assertEqual(council.round_one(self.args), 3)
+        self.assertEqual(self.cli.call_count, 6)
+
+    def test_recheck_overlap(self):
+        self.first()
+        collect = council.collect
+
+        def overlap(*args):
+            with self.assertRaises(FileExistsError):
+                council.recheck(self.args)
+            return collect(*args)
+
+        with patch.object(council, 'collect', side_effect=overlap):
+            self.assertEqual(council.recheck(self.args), 0)
+        self.assertEqual(self.cli.call_count, 5)
+
+    def test_claim_safety(self):
+        self.prepare()
+        folder = self.args.run_dir
+        args = Namespace(run_dir=folder, seat=0, recheck=False)
+        marker = folder / '.audit-pending'
+        marker.touch()
+        with self.assertRaisesRegex(ValueError, 'Unfinished audit'):
+            council.claim(args)
+        marker.unlink()
+        self.record(0)
+        with self.assertRaisesRegex(FileExistsError, 'Already recorded'):
+            council.claim(args)
+        self.record(1)
+        self.record(2)
+        with contextlib.redirect_stdout(io.StringIO()):
+            council.t3_recheck_prepare(self.args)
+        args.recheck = True
+        with self.assertRaisesRegex(ValueError, 'Invalid seat'):
+            council.claim(args)
+
+    def test_request_commands(self):
+        args = ['--packet', str(self.args.packet), '--stage', 'build-verify']
+        for command in ('run', 't3-prepare', 'orca-prepare'):
+            argv = ['council.py', command, *args, '--request-id', command]
+            if command == 't3-prepare':
+                argv.append('--targets-stdin')
+            if command == 'orca-prepare':
+                argv.append('--config-stdin')
+            payload = dict(self.config)
+            if command == 't3-prepare':
+                payload['targets'] = [dict(providerInstanceId='remote', model='test', options={'effort':'high'})]
+
+            def invoke():
+                with patch.object(sys, 'argv', argv), patch('sys.stdin', io.StringIO(json.dumps(payload))):
+                    return council.main()
+
+            self.assertEqual(invoke(), 3 if command == 'run' else 0)
+            with self.assertRaises(FileExistsError) as err:
+                invoke()
+            self.assertTrue(Path(err.exception.filename).is_dir())
+        with patch.object(sys, 'argv', ['council.py', 'prepare', *args, '--request-id', 'x']):
+            with self.assertRaises(SystemExit) as err:
+                council.main()
+            self.assertEqual(err.exception.code, 2)
+        self.args.request_id = ' '
+        with self.assertRaisesRegex(ValueError, 'Empty request'):
+            council.round_one(self.args)
+
+    def test_host_claim(self):
+        self.args.request_id = 'request-1'
+        self.prepare()
+        with self.assertRaises(FileExistsError):
+            self.prepare()
+        base = ['council.py', 'claim', '--run-dir', str(self.args.run_dir), '--seat']
+        for i in range(3):
+            with patch.object(sys, 'argv', base + [str(i)]):
+                self.assertEqual(council.main(), 0)
+                with self.assertRaises(FileExistsError):
+                    council.main()
+            self.assertEqual(council.run_status(self.args.run_dir)['claimed_seats'], [i])
+            self.record(i)
+        with contextlib.redirect_stdout(io.StringIO()):
+            council.t3_recheck_prepare(self.args)
+        with patch.object(sys, 'argv', base + ['1', '--recheck']):
+            self.assertEqual(council.main(), 0)
+            with self.assertRaises(FileExistsError):
+                council.main()
+
     def test_single_strict(self):
         self.first()
         self.assertEqual(council.recheck(self.args), 0)
@@ -86,9 +178,14 @@ class CouncilTests(unittest.TestCase):
 
     def test_recheck_retry(self):
         self.first()
+        marker = self.args.run_dir / '.recheck-claimed'
+        marker.touch()
+        self.assertEqual(council.run_status(self.args.run_dir)['state'], 'INCOMPLETE')
+        marker.unlink()
         self.cli.side_effect = TimeoutError()
         with self.assertRaises(TimeoutError):
             council.recheck(self.args)
+        self.assertFalse(marker.exists())
         self.cli.side_effect = self.review
         self.assertEqual(council.recheck(self.args), 0)
         with self.assertRaises(ValueError):

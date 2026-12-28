@@ -30,7 +30,12 @@ def resolve_references(payload):
             payload[rel] = sibling.sub(local, data.decode("utf8")).encode("utf8")
 
 
-def build(parent):
+HOSTS = ("portable", "claude", "codex")
+
+
+def build(parent, *, host="portable"):
+    if host not in HOSTS:
+        raise ValueError("Unsupported skill host")
     output = parent.resolve() / "dev-council"
     if output.is_relative_to(ROOT / "skills"):
         raise ValueError("Choose a destination outside the source skills")
@@ -52,6 +57,14 @@ def build(parent):
             raise ValueError(f"Unexpected file: {path}")
         payload[rel] = path.read_bytes()
     resolve_references(payload)
+    if host == "codex":
+        payload["agents/openai.yaml"] = b"policy:\n  allow_implicit_invocation: false\n"
+    elif host == "claude":
+        lines = payload["SKILL.md"].splitlines(keepends=True)
+        if not lines or lines[0].strip() != b"---":
+            raise ValueError("Missing skill frontmatter")
+        lines.insert(1, b"disable-model-invocation: true\n")
+        payload["SKILL.md"] = b"".join(lines)
     # The source fixture locates scripts relative to the full seven-skill repository.
     payload["tests/test_council.py"] = payload["tests/test_council.py"].replace(
         b"'skills/dev-council/scripts'", b"'scripts'")
@@ -69,4 +82,6 @@ def build(parent):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
-    print(build(parser.parse_args().destination))
+    parser.add_argument("--host", choices=HOSTS, default="portable")
+    args = parser.parse_args()
+    print(build(args.destination, host=args.host))

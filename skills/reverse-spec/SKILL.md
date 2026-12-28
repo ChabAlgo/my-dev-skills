@@ -5,9 +5,9 @@ description: Use proactively when clarifying ambiguous requirements, brainstormi
 
 # reverse-spec — 요구사항 구체화 및 명세 작성
 
-모호한 요구를 되돌리기 비싼 결정부터 인터뷰로 좁히고, 구현·검증 가능한 명세 초안(`SPEC.md` 또는 `CHANGE-NNN.md`)을 반환하는 독립 워커다.
+되돌리기 비싼 결정부터 묻고, 검증 가능한 명세 초안(`SPEC.md` 또는 `CHANGE-NNN.md`)을 반환하는 독립 워커다.
 
-충돌 시 모든 추천 규칙보다 우선해 관련 추천·구현을 보류한다. 반례와 손실을 밝히고 우선순위를 묻되 질문 금지 시 미결로 둔다. 충돌이 해소되면 재개한다.
+충돌 시 모든 추천 규칙보다 우선해 관련 추천·구현을 보류한다. 반례와 손실을 밝히고 우선순위를 묻되 질문 금지 시 미결로 둔다. 충돌이 해소되면 재개한다. 질문만 요청하면 질문만 한다.
 
 ## Input & Output Contract
 
@@ -24,9 +24,9 @@ description: Use proactively when clarifying ambiguous requirements, brainstormi
    - 명시한 탐색·심층 인터뷰 또는 중요한 설계 불확실성에는 [설계 탐색](references/discovery.md)을 먼저 적용한다. 이때 아래 규모표는 분량 기준이며 질문 생략보다 명시 요청이 우선한다.
    - [인터뷰 규칙](references/interview-rules.md)에 따라 Small / Medium / Large를 판별한다.
    - 탐색 요청이 없는 Small(단일 줄·오타·명확한 국소 수정): 되돌리기 어려운 결정이 없고 정보·권한이 충분하면 질문·템플릿·감사 요약 없이 즉시 처리하고 15줄 이내로 보고한다.
-   - Medium / Large: 불확실하고 되돌리기 비싼 결정(데이터 스키마·계약·보안·판정 로직)부터 한 번에 최대 3개까지 질문한다(질문당 결정 1개, 중복 질문 금지).
-   - 질문과 추천 이유·장단점은 채팅에 먼저, 질문 창에는 쉬운 선택 라벨만 표시한다. 상세 형식은 인터뷰 규칙을 따른다.
-   - 첫 인터뷰와 합의 전에는 프로젝트 파일을 만들거나 수정하지 않으며, 성급한 전체 추적표 대신 핵심 질문과 4대 구분에 집중한다.
+   - Medium / Large: 불확실하고 되돌리기 비싼 결정(데이터 스키마·계약·보안·판정 로직)부터 보통 1~3개씩 묻는다(질문당 결정 1개, 중복 질문 금지).
+   - 질문만 원하면 추천 생략. 그 외 추천은 채팅에 먼저, 질문 창에는 쉬운 선택 라벨만 표시한다. 상세 형식은 인터뷰 규칙을 따른다.
+   - 합의 전 프로젝트 수정 금지. 허용된 격리 실험은 설계 탐색 기준을 따른다.
 3. **합의 후 명세 초안 작성**
    - 신규는 [시스템 명세 양식](assets/spec-template.md), 기존 기능 변경은 [변경 명세 양식](assets/change-template.md)을 따른다.
    - 문서 체계가 없을 때만 `docs/SPEC.md` 또는 `docs/CHANGES/`를 제안한다.
@@ -40,7 +40,7 @@ description: Use proactively when clarifying ambiguous requirements, brainstormi
 
 ## Decision Matrix & Output Budget
 
-| 작업 규모 | 질문·양식 적용 | 채팅 상한 | 산출물 배치 (When to Use) |
+| 작업 규모 | 질문·양식 적용 | 권장 분량 | 산출물 배치 (When to Use) |
 |---|---|---|---|
 | Small (오타·단일 줄) | 질문·템플릿 생략 | ≤ 15줄 | 변경 diff·근거·선택한 기본값만 인라인 |
 | Medium (단일 기능·변경) | 핵심 질문 1~3개 + 압축 표 | ≤ 60줄 | 합의 후 쓰기 허용 시 `CHANGE-NNN.md` 저장 후 링크 |

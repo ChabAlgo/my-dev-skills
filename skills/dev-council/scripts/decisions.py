@@ -10,7 +10,9 @@ def require(condition):
 
 
 def advance(data):
-    require(isinstance(data, dict) and set(data) <= {"nodes", "answers", "changes", "asked", "conflicts"})
+    require(isinstance(data, dict) and set(data) <= {"nodes", "answers", "changes", "asked", "conflicts", "batch_size"})
+    size = data.get("batch_size", 3)
+    require(type(size) is int and size > 0)
     rows = data.get("nodes")
     require(isinstance(rows, list) and rows)
     nodes, graph = {}, {}
@@ -69,7 +71,7 @@ def advance(data):
     waiting = [k for k in pending if k in asked and k not in conflicts]
     queue = urgent + fresh + waiting
     # Do not repeat unanswered questions while there is new ground to cover.
-    now = (urgent + fresh or waiting)[:3]
+    now = (urgent + fresh or waiting)[:size]
     return dict(answers=answers, discarded=sorted(previous.keys() - answers.keys()),
                 ask=now, remaining=len(queue) - len(now), no_open_questions=not pending,
                 waiting=waiting, conflicts=urgent,

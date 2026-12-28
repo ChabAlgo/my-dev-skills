@@ -30,6 +30,26 @@ RISK = {
 }
 
 
+def spacing_hint(text, paths):
+    """Only relax a single, fully framed replacement. Keep independent risk signals."""
+    if len(paths) != 1 or Path(next(iter(paths))).suffix.lower() != ".css":
+        return None
+    name, = paths
+    path = re.escape(name)
+    match = re.fullmatch(
+        rf"(?:diff --git a/{path} b/{path}\n(?:index [0-9a-f]+\.\.[0-9a-f]+ 100644\n)?)?"
+        rf"--- a/{path}\n\+\+\+ b/{path}\n@@ -(\d+(?:,\d+)?) \+\1 @@[^\n]*\n"
+        r"(?: [^\n]*\n)*-([^\n]+)\n\+([^\n]+)(?:\n [^\n]*)*\n?", text.replace("\r\n", "\n"))
+    if not match:
+        return None
+    before, after = match.group(2, 3)
+    padding = r"([ \t]*padding:[ \t]*)([1-9][0-9]?)px;"
+    left, right = (re.fullmatch(padding, line) for line in (before, after))
+    if left and right and left[1] == right[1] and 0 < abs(int(left[2]) - int(right[2])) <= 4:
+        return "spacing"
+    return None
+
+
 def triage(path):
     source = path.resolve(strict=True)
     raw = source.read_bytes()
@@ -90,6 +110,7 @@ def triage(path):
     if old or new:
         reasons.append("invalid-hunk")
     signal = "\n".join([*paths, *edits, *metadata])
+    hint = spacing_hint(text, paths) if not reasons else None
     reasons.extend(key for key, regex in RISK.items() if re.search(regex, signal, re.I))
     if any(Path(name).name.lower() in {"guide.md", "skill.md", "agents.md", "claude.md", "gemini.md"}
            or "/references/" in "/" + name.lower() for name in paths):
@@ -104,9 +125,10 @@ def triage(path):
     if changes >= 300 or len(paths) >= 10:
         reasons.append("large")
     docs = all(Path(name).suffix.lower() in {".md", ".rst", ".txt"} for name in paths)
-    level = "strict" if reasons else "light" if docs and changes <= 50 else "standard"
+    light = (docs and changes <= 50) or hint == "spacing"
+    level = "strict" if reasons else "light" if light else "standard"
     return dict(source=str(source), sha256=sha256(raw).hexdigest(), level=level,
-                reasons=sorted(set(reasons)) or ["documentation" if level == "light" else "ordinary"],
+                reasons=sorted(set(reasons)) or [hint or ("documentation" if level == "light" else "ordinary")],
                 files=len(paths), changed_lines=changes)
 
 

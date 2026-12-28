@@ -122,6 +122,46 @@ class UnifiedTests(unittest.TestCase):
         self.assertEqual(council.runtime.inspect_project(self.repo)["signals"], {"desktop": "screen.xaml"})
         self.assertTrue(council.runtime.inspect_project(self.repo, 1)["truncated"])
 
+    def test_entry_profiles(self):
+        import hashlib
+        sys.path.insert(0, str(ROOT / "tools"))
+        from build_single import build
+        from install import SKILLS
+        for host in ("portable", "claude", "codex"):
+            out = build(self.repo / host, host=host)
+            self.assertEqual(list(out.rglob("SKILL.md")), [out/"SKILL.md"])
+            self.assertEqual({p.parent.name for p in out.glob("modules/*/guide.md")},
+                             set(SKILLS) - {"dev-council"})
+            entry = (out/"SKILL.md").read_text("utf8")
+            self.assertEqual("disable-model-invocation: true" in entry.split("---")[1], host == "claude")
+            policy = out/"agents/openai.yaml"
+            self.assertEqual(policy.exists(), host == "codex")
+            if policy.exists():
+                self.assertEqual(policy.read_text("utf8"), "policy:\n  allow_implicit_invocation: false\n")
+            hashes = {p.relative_to(out).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                      for p in out.rglob("*") if p.is_file() and p != out/"manifest.json"}
+            self.assertEqual(json.loads((out/"manifest.json").read_bytes()), hashes)
+            keys = [line.split(":", 1)[0] for line in entry.split("---")[1].splitlines() if line.strip()]
+            self.assertEqual(len(keys), len(set(keys)))
+            if host == "codex":
+                with self.assertRaises(FileExistsError):
+                    build(self.repo / host, host="claude")
+                self.assertEqual(entry, (out/"SKILL.md").read_text("utf8"))
+                self.assertTrue(policy.exists())
+            self.assertIn("references/start-gate.md", entry)
+            self.assertIn("동작 불변", entry)
+            self.assertIn("claimed_seats", (out/"references/workflow.md").read_text("utf8"))
+        default = self.repo / "default"
+        subprocess.run([sys.executable, "-B", str(ROOT/"tools/build_single.py"), str(default)],
+                       check=True, capture_output=True)
+        self.assertEqual((default/"dev-council/manifest.json").read_bytes(),
+                         (self.repo/"portable/dev-council/manifest.json").read_bytes())
+        section = (ROOT/"README.md").read_text("utf8").split("## 가볍게 사용하기")[1].split("## 빠른 설치")[0]
+        for example in ("Codex · `$dev-council", "Claude Code · `/dev-council"):
+            self.assertIn(example, section)
+        with self.assertRaises(ValueError):
+            build(self.repo/"other", host="unknown")
+
     def test_single(self):
         sys.path.insert(0, str(ROOT / "tools"))
         from build_single import build

@@ -31,6 +31,18 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(result["ask"], ["storage", "retention", "0"])
         self.assertEqual(result["remaining"], 3)
 
+    def test_question_batch(self):
+        nodes = [dict(id=str(i), choices=["a", "b"]) for i in range(5)]
+        nodes.append(dict(id="child", choices=["a","b"], when={"0":"a"}))
+        for size in (1, 4, 9):
+            result = advance(dict(nodes=nodes, batch_size=size, conflicts=["4"]))
+            self.assertEqual(result["ask"], ["4","0","1","2","3"][:size])
+            self.assertEqual(result["remaining"], max(0, 5-size))
+            self.assertIn("child", result["inactive"])
+        for size in (True, False, 0, -1, "3", 1.5, None):
+            with self.assertRaises(ValueError):
+                advance(dict(nodes=nodes, batch_size=size))
+
     def test_nested(self):
         self.data["nodes"].append(dict(id="retry", choices=["yes","no"], when={"offline":"queue","retention":"7d"}))
         self.data["answers"]["retry"] = "yes"
@@ -85,7 +97,7 @@ class DiscoveryTests(unittest.TestCase):
             for doc in (base / "SKILL.md", refs.parent / "guide.md",
                         refs / "discovery.md", refs / "interview-rules.md"):
                 content = doc.read_text("utf8")
-                for clause in ("모든 추천 규칙보다", "추천·구현을 보류", "질문 금지 시 미결", "충돌이 해소되면"):
+                for clause in ("질문만 요청하면", "모든 추천 규칙보다", "추천·구현을 보류", "질문 금지 시 미결", "충돌이 해소되면"):
                     self.assertIn(clause, content, doc)
             build = (base / "modules/build-verify/guide.md").read_text("utf8")
             original = (source / "build-verify/SKILL.md").read_text("utf8")

@@ -45,7 +45,7 @@ description: Use proactively when reviewing code diffs or specs read-only, when 
 
 ## Decision Matrix & Output Budget
 
-| 검토 규모 | 적용 관점 | 채팅 상한 | 출력 방식 (When to Use) |
+| 검토 규모 | 적용 관점 | 권장 분량 | 출력 방식 (When to Use) |
 |---|---|---|---|
 | Small (단일 파일·소수정) | 요구·반례 + 기본 안전 | ≤ 15줄 | 판정·지문·핵심 지적(또는 없음)·한계 |
 | Medium (단일 기능·PR) | 변경 성격별 2~3관점 | ≤ 60줄 | 요약 + 심각도별 지적 표 + 판정 |

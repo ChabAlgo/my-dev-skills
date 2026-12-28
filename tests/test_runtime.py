@@ -35,6 +35,41 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual((rc, info["level"]), (0, "strict"))
             self.assertIn("decision", info["reasons"])
 
+    def test_display_change_scope(self):
+        path = self.diff()
+        patch_text = ("diff --git a/view.html b/view.html\nindex 123..456 100644\n"
+                      "--- a/view.html\n+++ b/view.html\n@@ -1,3 +1,3 @@\n <body>\n"
+                      "-<h1>Welcom</h1>\n+<h1>Welcome</h1>\n </body>\n")
+        path.write_text(patch_text, encoding="utf8")
+        self.assertEqual(council.runtime.triage(path)["level"], "strict")
+        css = (patch_text.replace("view.html", "style.css").replace("<body>", ".card {")
+               .replace("</body>", "}").replace("<h1>Welcom</h1>", "padding: 4px;")
+               .replace("<h1>Welcome</h1>", "padding: 8px;"))
+        for patch, level in [
+            (css, "light"), (css.replace("8px", "9px"), "standard"),
+            (css.replace("style.css", "style.CSS"), "light"),
+            (css.replace("8px", "0px"), "standard"),
+            (css.replace("4px", "0px").replace("8px", "4px"), "standard"),
+            (css.replace("8px", "4px"), "standard"),
+            (css.replace("8px", "3px").replace("\n", "\r\n"), "light"),
+            (css.replace("8px", "8px 6px"), "standard"),
+            (css.replace("padding", "margin"), "standard"),
+            (css.replace("style.css", "auth.css"), "strict"),
+            (css + "@@ -6 +6 @@\n-x\n+y\n", "standard"),
+            (css + "--- a/auth.py\n+++ b/auth.py\n@@ -1 +1 @@\n-a\n+b\n", "strict"),
+            (css.replace("1,3", "1,4"), "strict"),
+        ]:
+            path.write_bytes(patch.encode("utf8"))
+            self.assertEqual(council.runtime.triage(path)["level"], level, patch)
+
+    def test_document_reason_boundary(self):
+        path = self.diff()
+        for count, level, reason in [(50, "light", "documentation"), (51, "standard", "ordinary")]:
+            path.write_text(f"--- a/notes.md\n+++ b/notes.md\n@@ -0,0 +1,{count} @@\n"
+                            + "+note\n" * count, encoding="utf8")
+            result = council.runtime.triage(path)
+            self.assertEqual((result["level"], result["reasons"]), (level, [reason]))
+
     def test_triage(self):
         for name, expected in [("doc.md", "light"), ("x.py", "standard"),
                                ("auth.py", "strict"), ("schema.sql", "strict"),

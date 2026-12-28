@@ -2,16 +2,84 @@
 
 **한 번의 요청으로 설계부터 코드 검증까지.** 원하는 결과와 반드시 지킬 조건을 알려 주세요. 총괄 에이전트가 여섯 전문 모듈 중 필요한 절차를 골라 작업하고, 마지막에는 각 조건을 어떻게 확인했는지 보고합니다.
 
-[![버전](https://img.shields.io/badge/version-2.0.0-blue)](VERSION) ![Python](https://img.shields.io/badge/Python-3.11%2B-3875ae) · [빠른 설치](#빠른-설치) · [작업 순서](#작업-순서) · [다운로드](https://github.com/ChabAlgo/my-dev-skills/releases/tag/v2.0.0) · [변경 이력](CHANGELOG.md)
+[![버전](https://img.shields.io/badge/version-2.1.0-blue)](VERSION) ![Python](https://img.shields.io/badge/Python-3.11%2B-3875ae) · [빠른 설치](#빠른-설치) · [작업 순서](#작업-순서) · [다운로드](https://github.com/ChabAlgo/my-dev-skills/releases/tag/v2.1.0) · [변경 이력](CHANGELOG.md)
 
 ![예시 요청을 요구사항과 검증 결과로 연결하는 dev-council](docs/dev-council.svg)
+
+## 단독판 바로 받기
+
+[Codex](https://github.com/ChabAlgo/my-dev-skills/releases/download/v2.1.0/dev-council-codex.zip) · [Claude Code](https://github.com/ChabAlgo/my-dev-skills/releases/download/v2.1.0/dev-council-claude.zip) · [Antigravity 및 공용](https://github.com/ChabAlgo/my-dev-skills/releases/download/v2.1.0/dev-council.zip) · [SHA256 확인](https://github.com/ChabAlgo/my-dev-skills/releases/download/v2.1.0/SHA256SUMS.txt)
+
+앱에 맞는 ZIP 하나를 받아 안의 `dev-council` 폴더를 아래 위치에 넣고 새 대화에서 호출하세요. Python 3.11 이상이 필요합니다. 기존 설치가 있다면 먼저 [단독 설치 갱신](#단독-설치-갱신)을 확인하세요.
+
+| 앱 | 설치할 폴더 | 호출 |
+|---|---|---|
+| Codex | `~/.agents/skills/` | `$dev-council` |
+| Claude Code | `~/.claude/skills/` | `/dev-council` |
+| Antigravity | `~/.gemini/config/skills/` | [앱 안내](ANTIGRAVITY.md) |
+
+## 가볍게 사용하기
+
+일반 질문·오타는 평소처럼 요청하세요. 설계 결정, 호환성, 독립 검토가 필요하면 앱에 맞게 직접 호출하세요.
+
+- Codex · `$dev-council 기존 저장 형식을 유지해. 복구 방식이 미정이면 구현 전에 먼저 물어봐.`
+- Claude Code · `/dev-council 기존 저장 형식을 유지해. 복구 방식이 미정이면 구현 전에 먼저 물어봐.`
+
+- Antigravity 앱 · 새 대화에서 `/dev-council`을 입력하고 목록에서 스킬을 선택한 뒤 요청하세요. [GUI와 CLI 차이](ANTIGRAVITY.md)를 확인하세요.
+
+**현재 소스에서 단독판 만들기** — 기존 7개 설치와 별도로 새 폴더에 생성합니다. 아래에서 하나만 선택하세요. Windows 외에서는 `py -3` 대신 `python3`을 씁니다.
+
+```powershell
+py -3 tools/build_single.py out/codex --host codex
+py -3 tools/build_single.py out/claude --host claude
+py -3 tools/build_single.py out/portable
+```
+
+생성된 `dev-council` 폴더에 진입점 하나와 내부 가이드 여섯 개가 들어 있습니다. Codex는 암시적 호출을 끄고 Claude Code는 사용자 직접 호출로 제한하는 설정을 포함합니다. Antigravity 등 공용판은 설명에만 명시하므로 자동 선택 차단을 보장하지 않습니다. 이 옵션은 기존 릴리스 ZIP에 소급 적용되지 않습니다. 기존 설치를 덮어쓰거나 하위 폴더만 삭제하지 마세요. 별도 프로필에서 먼저 확인하세요.
+
+### 단독 설치 갱신
+
+실행 중인 작업을 마친 뒤 신뢰하는 이 소스 폴더에서 앱별로 실행하세요. Python 3.11 이상이 필요합니다. `PIN`에는 **이전 설치 때 별도로 보관한 manifest.json의 SHA256**을 넣습니다. 설치 기록이 없거나 7종 링크 설치라면 실행하지 말고 기존 폴더를 보존하세요. 현재 폴더에서 새로 계산한 값만으로 원본임을 확인할 수 없습니다.
+
+```powershell
+py -3 -B -X utf8 tools/refresh_single.py codex --expect PIN
+py -3 -B -X utf8 tools/refresh_single.py codex --expect PIN --apply
+```
+
+첫 명령은 비교만 합니다. 두 번째는 로컬 소스에서 빌드하고 기존 파일과 링크를 검사한 뒤 변경이 있으면 교체합니다. 실제 적용 명령의 종료 코드가 0일 때만 candidate 값을 다음 PIN으로 보관하세요. Claude Code는 `claude`, Antigravity는 `portable`입니다. 각 앱은 독립적으로 처리하며 원격 조회나 예약 실행은 없습니다.
+
+오류 시 해당 앱의 원본 복원을 시도합니다. 강제 종료나 복원 오류 시 재실행하지 마세요. 출력된 run 폴더의 previous와 현재 설치를 보존하고, 작업 종료 후 이전 PIN과 파일 목록을 확인하세요. 현재 설치를 다른 곳에 보관한 다음 previous를 원래 skills/dev-council 위치로 복사하고 이전 PIN과 파일 해시를 대조하세요. 원본 previous는 유지하세요. 중복 실행 방지용 active 폴더는 실행 중인 갱신이 없고 복구를 확인한 후에만 해제하세요.
+
+#### 개인 PC에서 설정 경로 자동 전달
+
+설정 파일을 이미 만든 경우 아래처럼 갱신하세요. 앱별로 `codex`, `claude`, `portable` 중 하나를 사용합니다. PIN은 해당 앱의 현재 설치 지문입니다.
+
+```powershell
+py -3 -B -X utf8 tools/refresh_single.py codex --expect PIN --bind-preview
+py -3 -B -X utf8 tools/refresh_single.py codex --expect PIN --bind-preview --apply
+```
+
+이제 Codex에서 `$dev-council`, Claude Code와 Antigravity에서 `/dev-council`로 요청하세요. 새 대화에서 적용 여부를 확인하세요. 갱신할 때마다 옵션을 유지해야 합니다. 옵션을 빼고 갱신하면 연결이 해제됩니다.
+
+Windows Antigravity에서 설정 경로 검사에 실패한다면 먼저 개인용 `--snapshot-preview`와 파일 한 개 읽기 규칙을 확인하세요. 자세한 절차는 소스 저장소의 [일반 호출 자동화 안내](ANTIGRAVITY.md)를 참고하세요. 선택 설치하는 개인 훅은 모든 모델 호출에서 시작되며, 명시적으로 호출한 설계·구현 요청에서만 설정 미리보기를 준비합니다. 스킬 갱신 전에 훅을 먼저 제거하세요.
+
+- 로컬 설치본의 SKILL.md에 설치 시 확인한 설정 파일의 절대 경로만 기록합니다. 설정값은 복사하지 않습니다. 개인 경로가 들어간 설치본과 백업은 공유하지 마세요. 배포 ZIP은 원본 소스로만 만드세요.
+- `MY_DEV_SKILLS_HOME`의 디렉터리 또는 기본 `~/.my-dev-skills`에 있는 preferences.json을 사용합니다. 사용자 홈 아래 실제 파일만 지원합니다. 상위 링크·정션, 하드 링크, UNC, 상대 경로, 특수문자 등이 있으면 연결을 거부합니다. 한글·공백·밑줄·점·하이픈은 지원합니다.
+- 첫 질문 전 현재 프로필이 다르다고 확인되면 현재 경로만 사용합니다. 환경을 읽을 수 없으면 설치 프로필 미리보기로 표시합니다. 이 경우 설정 경로 변경을 감지할 수 없으므로 여러 프로필을 번갈아 쓰는 PC에서는 연결을 해제하세요. 읽기 도구에 따라 설치 이후 링크 교체를 감지하지 못할 수 있습니다. 신뢰하는 개인 폴더에서만 사용하세요.
+- 실행에 필요한 실제 경로와 저장값을 검증할 수 없으면 미리보기에서 멈춥니다. 미리보기는 검증이나 실행 권한을 대신하지 않습니다.
+
+Codex CLI가 명시 호출을 일반 텍스트로 처리하면 다음 명령이 출력하는 문장을 그대로 입력하세요. 고정된 사용자 설치 경로 및 PIN을 확인하고 요청문만 출력합니다.
+
+```powershell
+py -3 -B -X utf8 tools/refresh_single.py codex --expect PIN --prompt "불량 사진 저장 기능을 설계해줘. 보존 기간은 미정이야."
+```
 
 ## 빠른 설치
 
 **가장 쉬운 방법은 아래 한 줄을 코딩 에이전트에 붙여넣는 것입니다.** 파일과 터미널을 사용할 수 있는 Codex 기준입니다. Claude Code는 `codex`를 `claude`로, Antigravity는 `antigravity`로 바꾸세요.
 
 ```text
-https://github.com/ChabAlgo/my-dev-skills.git 의 v2.0.0 태그를 내 홈 아래 새 폴더에 복제하고 Python 3.11 이상으로 install.py codex 실행 후 install.py codex --verify까지 해줘. 기존 설치가 있으면 덮어쓰지 말고 상태만 알려줘.
+https://github.com/ChabAlgo/my-dev-skills.git 의 v2.1.0 태그를 내 홈 아래 새 폴더에 복제하고 Python 3.11 이상으로 install.py codex 실행 후 install.py codex --verify까지 해줘. 기존 설치가 있으면 덮어쓰지 말고 상태만 알려줘.
 ```
 
 **직접 설치** · Git과 Python 3.11 이상이 있다면 아래 블록을 한 번에 복사하세요. 전체판을 설치해도 평소에는 `$dev-council` 하나만 호출하면 됩니다.
@@ -19,8 +87,8 @@ https://github.com/ChabAlgo/my-dev-skills.git 의 v2.0.0 태그를 내 홈 아�
 #### Windows PowerShell
 
 ```powershell
-$dir = Join-Path $HOME 'my-dev-skills-2.0.0'
-git clone --depth 1 --branch v2.0.0 https://github.com/ChabAlgo/my-dev-skills.git "$dir"
+$dir = Join-Path $HOME 'my-dev-skills-2.1.0'
+git clone --depth 1 --branch v2.1.0 https://github.com/ChabAlgo/my-dev-skills.git "$dir"
 if ($LASTEXITCODE -eq 0) { py -3 -X utf8 -B "$dir/install.py" codex }
 ```
 
@@ -28,8 +96,8 @@ if ($LASTEXITCODE -eq 0) { py -3 -X utf8 -B "$dir/install.py" codex }
 <summary>macOS · Linux 터미널</summary>
 
 ```sh
-dir="$HOME/my-dev-skills-2.0.0"
-git clone --depth 1 --branch v2.0.0 https://github.com/ChabAlgo/my-dev-skills.git "$dir" &&
+dir="$HOME/my-dev-skills-2.1.0"
+git clone --depth 1 --branch v2.1.0 https://github.com/ChabAlgo/my-dev-skills.git "$dir" &&
   python3 -X utf8 -B "$dir/install.py" codex
 ```
 
@@ -41,13 +109,13 @@ git clone --depth 1 --branch v2.0.0 https://github.com/ChabAlgo/my-dev-skills.gi
 $dev-council 현재 프로젝트에서 사용자가 처음 실행하는 경로와 시험 방법을 찾아줘. 파일은 수정하지 마.
 ```
 
-이미 설치했다면 [업데이트 안내](#업데이트와-이전-버전-복원)를 확인하세요. Git 없이 받으려면 [단독판 ZIP](https://github.com/ChabAlgo/my-dev-skills/releases/download/v2.0.0/dev-council.zip) 또는 [전체판 ZIP](https://github.com/ChabAlgo/my-dev-skills/releases/download/v2.0.0/my-dev-skills.zip) 중 하나만 선택하세요.
+이미 설치했다면 [업데이트 안내](#업데이트와-이전-버전-복원)를 확인하세요. Git 없이 받으려면 [단독판 ZIP](https://github.com/ChabAlgo/my-dev-skills/releases/download/v2.1.0/dev-council.zip) 또는 [전체판 ZIP](https://github.com/ChabAlgo/my-dev-skills/releases/download/v2.1.0/my-dev-skills.zip) 중 하나만 선택하세요.
 
 ## 어디에 강한가요?
 
 | 개발 중 자주 생기는 문제 | dev-council의 처리 방식 |
 |---|---|
-| 원하는 기능을 아직 말로 정리하기 어렵다 | 기존 코드와 문서를 먼저 확인하고, 결정이 필요한 질문을 한 번에 최대 3개까지 장단점·추천안과 함께 제시합니다. |
+| 원하는 기능을 아직 말로 정리하기 어렵다 | 기존 코드와 문서를 먼저 확인하고, 결정이 필요한 질문을 보통 1~3개씩 묻습니다. 일괄 답변을 원하면 독립 질문을 묶고, 질문만 원하면 추천을 생략합니다. |
 | 새 기능 때문에 기존 동작이 바뀐다 | 바꿀 동작과 유지할 동작을 따로 적고 양쪽의 시험 결과를 확인합니다. |
 | 작은 수정에도 검토 비용이 커진다 | 설명은 바로 답합니다. 위험에 따라 검토 강도를 조정하고 엄격 검토는 3인 검토와 2인 교차 확인을 거칩니다. |
 | 시험 통과가 실제 요구 충족을 보장하지 않는다 | 요구별로 시험 입력과 실제 결과를 대조하고, 미실행·누락·변경 후 오래된 근거를 구분합니다. |
@@ -75,11 +143,11 @@ flowchart TD
     class B,E,K decision
 ```
 
-배포는 요청한 경우에만 진행합니다. 같은 단계가 두 번 연속 반려되면 자동 반복을 멈추고 범위를 다시 정합니다.
+배포는 요청한 경우에만 진행합니다. 두 번 연속 반려되면 원인을 재평가합니다. 기존 범위·권한·안전·예산 안에서 기술적 원인을 고치고 새 시험 근거를 확보한 경우 같은 강도로 한 번만 더 검토합니다. 사용자 결정이 필요한 경우에만 질문합니다.
 
 ## 설계가 아직 모호할 때
 
-저장소 개발판에서는 `$dev-council`이 [설계 탐색](skills/reverse-spec/references/discovery.md)을 필요한 경우에만 엽니다. v2.0.0 ZIP과 태그에는 새 질문 계산기가 없습니다. 개발판을 쓰려면 이 저장소의 현재 소스로 단독판을 빌드하세요.
+설계가 불명확할 때는 [설계 탐색](skills/reverse-spec/references/discovery.md)과 질문 계산기로 결정 사이의 의존 관계를 확인합니다.
 
 - **브레인스토밍**에서는 다른 접근을 비교하고 추천이 달라지는 조건까지 제시합니다. 화면이나 동선은 예시 그림으로 비교할 수 있습니다.
 - **심층 인터뷰**에서는 앞선 선택으로 결정할 수 있는 질문만 묻습니다. 서버에서 로컬로 변경하면 서버 장애 대책 대신 디스크 부족 정책을 확인합니다. 독립적인 결정은 유지합니다.
@@ -155,7 +223,7 @@ Codex, Claude Code, Antigravity에서 요구사항 정리부터 구현·검증·
 **Git** 특정 버전을 받으려면 원하는 릴리스 태그로 복제하세요.
 
 ```sh
-git clone --branch v2.0.0 https://github.com/ChabAlgo/my-dev-skills.git
+git clone --branch v2.1.0 https://github.com/ChabAlgo/my-dev-skills.git
 cd my-dev-skills
 ```
 
@@ -201,7 +269,7 @@ py -3 -X utf8 -B install.py custom "D:\Other\skills" --layout copy
 Git 사용자는 기존 설치와 별도인 새 복제본에서 원하는 태그로 이동하세요.
 
     git fetch --tags
-    git switch --detach v2.0.0
+    git switch --detach v2.1.0
 
 이전 폴더는 보존하고 원하는 태그의 ZIP을 **새 폴더**에 풀어 실행하세요. 아래 예시는 Antigravity용입니다. 앱에 맞게 대상을 변경하세요.
 

@@ -111,6 +111,48 @@ def load():
     return config
 
 
+def checked_preview(expected):
+    """Read once and return only the settings bound to the private preview."""
+    import stat
+
+    path = home() / 'preferences.json'
+    if (not path.is_relative_to(Path.home()) or path.anchor.startswith(('//', chr(92)*2))
+            or '..' in path.parts):
+        raise ValueError('Invalid preview path')
+
+    def inspect():
+        for part in (*reversed(path.parents), path):
+            info = part.lstat()
+            if (getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+                    or not (stat.S_ISREG if part == path else stat.S_ISDIR)(info.st_mode)):
+                raise ValueError('Unexpected preview path')
+        if info.st_nlink != 1:
+            raise ValueError('Linked settings')
+        return info
+
+    def unique(items):
+        if len(dict(items)) != len(items):
+            raise ValueError('Duplicate field')
+        return dict(items)
+
+    before = inspect()
+    with path.open('rb') as stream:
+        opened = os.fstat(stream.fileno())
+        data = stream.read(16385)
+        after = inspect()
+        if (len(data) > 16384 or not opened.st_ino or not os.path.samestat(before, opened)
+                or not os.path.samestat(opened, after) or before.st_mtime_ns != after.st_mtime_ns
+                or len(data) != after.st_size):
+            raise ValueError('Unstable settings')
+    config = json.loads(data.decode('utf-8-sig'), object_pairs_hook=unique)
+    path_id = sha256(str(path).encode()).hexdigest()
+    values = json.dumps(config, sort_keys=True, separators=(',', ':'))
+    if sha256((path_id + values).encode()).hexdigest() != expected:
+        raise ValueError('Preview mismatch')
+    validate(config)
+    return config
+
+
 def lookup(provider):
     import providers
 
@@ -270,7 +312,7 @@ def interactive():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='action', required=True)
-    commands.add_parser('show')
+    commands.add_parser('show').add_argument('--expect-preview')
     commands.add_parser('show-t3-targets')
     targets = commands.add_parser('save-t3-targets')
     targets.add_argument('--stdin', action='store_true', required=True)
@@ -290,7 +332,10 @@ def main():
         names = [args.provider] if args.provider else PROVIDERS
         result = {name: dict(lookup(name), installed=bool(providers.discover(name))) for name in names}
     elif args.action == 'show':
-        result = load()
+        if args.expect_preview is not None:
+            result = checked_preview(args.expect_preview)
+        else:
+            result = load()
         if result is None:
             parser.error('초기 설정이 필요합니다. settings.py setup')
     elif not args.replace and (home() / 'preferences.json').exists():
